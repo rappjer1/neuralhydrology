@@ -674,6 +674,41 @@ class Config(object):
         return self._cfg.get("output_dropout", 0.0)
 
     @property
+    def quantiles(self) -> List[float]:
+        quantiles = self._cfg.get("quantiles", [0.05, 0.1, 0.5, 0.9, 0.95])
+        if quantiles is None:
+            quantiles = [0.05, 0.1, 0.5, 0.9, 0.95]
+        return self._as_default_list(quantiles)
+
+    @property
+    def quantum_latent_dim(self) -> int:
+        return self._cfg.get("quantum_latent_dim", 4)
+
+    @property
+    def quantum_n_qubits(self) -> int:
+        return self._cfg.get("quantum_n_qubits", 4)
+
+    @property
+    def quantum_n_layers(self) -> int:
+        return self._cfg.get("quantum_n_layers", 2)
+
+    @property
+    def quantum_backend(self) -> str:
+        return self._cfg.get("quantum_backend", "default.qubit")
+
+    @property
+    def quantum_shots(self) -> Optional[int]:
+        return self._cfg.get("quantum_shots", None)
+
+    @property
+    def freeze_quantum_layer(self) -> bool:
+        return self._cfg.get("freeze_quantum_layer", False)
+
+    @property
+    def monotonic_quantiles(self) -> bool:
+        return self._cfg.get("monotonic_quantiles", False)
+
+    @property
     def per_basin_test_periods_file(self) -> Path:
         return self._cfg.get("per_basin_test_periods_file", None)
 

@@ -3,6 +3,7 @@ import warnings
 import torch.nn as nn
 
 from neuralhydrology.modelzoo.arlstm import ARLSTM
+from neuralhydrology.modelzoo.classicallstm import ClassicalLSTM
 from neuralhydrology.modelzoo.cudalstm import CudaLSTM
 from neuralhydrology.modelzoo.mamba import Mamba
 from neuralhydrology.modelzoo.customlstm import CustomLSTM
@@ -15,6 +16,7 @@ from neuralhydrology.modelzoo.mclstm import MCLSTM
 from neuralhydrology.modelzoo.mtslstm import MTSLSTM
 from neuralhydrology.modelzoo.multihead_forecast_lstm import MultiHeadForecastLSTM
 from neuralhydrology.modelzoo.odelstm import ODELSTM
+from neuralhydrology.modelzoo.quantumlstm import QuantumLSTM
 from neuralhydrology.modelzoo.sequential_forecast_lstm import SequentialForecastLSTM
 from neuralhydrology.modelzoo.stacked_forecast_lstm import StackedForecastLSTM
 from neuralhydrology.modelzoo.transformer import Transformer
@@ -36,7 +38,9 @@ SINGLE_FREQ_MODELS = [
     "sequential_forecast_lstm",
     "multihead_forecast_lstm",
     "stacked_forecast_lstm",
-    "x_lstm"
+    "x_lstm",
+    "quantumlstm",
+    "classicallstm"
 ]
 AUTOREGRESSIVE_MODELS = ['arlstm']
 
@@ -65,10 +69,14 @@ def get_model(cfg: Config) -> nn.Module:
 
     if cfg.model.lower() == "arlstm":
         model = ARLSTM(cfg=cfg)
+    elif cfg.model.lower() == "classicallstm":
+        model = ClassicalLSTM(cfg=cfg)
     elif cfg.model.lower() == "x_lstm":
         model = XLSTM(cfg=cfg)
     elif cfg.model.lower() == "cudalstm":
         model = CudaLSTM(cfg=cfg)
+    elif cfg.model.lower() == "quantumlstm":
+        model = QuantumLSTM(cfg=cfg)
     elif cfg.model.lower() == "ealstm":
         model = EALSTM(cfg=cfg)
     elif cfg.model.lower() == "customlstm":

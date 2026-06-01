@@ -193,6 +193,42 @@ class MaskedMSELoss(BaseLoss):
         return loss
 
 
+class MaskedPinballLoss(BaseLoss):
+    """Mean pinball loss for quantile regression.
+
+    To use this loss in a forward pass, the passed ``prediction`` dict must contain
+    ``y_hat`` with one output per configured quantile and target, and the ``data`` dict must contain ``y``.
+
+    Parameters
+    ----------
+    cfg : Config
+        The run configuration.
+    """
+
+    def __init__(self, cfg: Config):
+        super(MaskedPinballLoss, self).__init__(cfg,
+                                                prediction_keys=['y_hat'],
+                                                ground_truth_keys=['y'],
+                                                output_size_per_target=len(cfg.quantiles))
+        if len(cfg.quantiles) == 0:
+            raise ValueError("PinballLoss requires at least one quantile.")
+        self.register_buffer("quantiles", torch.tensor(cfg.quantiles, dtype=torch.float32).view(1, 1, -1))
+
+    def _get_loss(self, prediction: Dict[str, torch.Tensor], ground_truth: Dict[str, torch.Tensor], **kwargs):
+        y_hat = prediction['y_hat']
+        y = ground_truth['y']
+        if y_hat.shape[-1] != self.quantiles.shape[-1]:
+            raise ValueError(f"Expected {self.quantiles.shape[-1]} quantile predictions per target, "
+                             f"got {y_hat.shape[-1]}.")
+
+        mask = ~torch.isnan(y)
+        error = y.expand_as(y_hat) - y_hat
+        quantiles = self.quantiles.to(device=y_hat.device, dtype=y_hat.dtype)
+        pinball_loss = torch.maximum(quantiles * error, (quantiles - 1.0) * error)
+        loss = torch.mean(pinball_loss[mask.expand_as(pinball_loss)])
+        return loss
+
+
 class MaskedRMSELoss(BaseLoss):
     """Root mean squared error loss.
 
