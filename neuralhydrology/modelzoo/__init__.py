@@ -17,7 +17,12 @@ from neuralhydrology.modelzoo.mtslstm import MTSLSTM
 from neuralhydrology.modelzoo.multihead_forecast_lstm import MultiHeadForecastLSTM
 from neuralhydrology.modelzoo.odelstm import ODELSTM
 from neuralhydrology.modelzoo.quantumlstm import QuantumLSTM
+from neuralhydrology.modelzoo.randomfeaturelstm import RandomFeatureLSTM
+from neuralhydrology.modelzoo.randompairfeaturelstm import RandomPairFeatureLSTM
 from neuralhydrology.modelzoo.sequential_forecast_lstm import SequentialForecastLSTM
+from neuralhydrology.modelzoo.splitupperclassicallstm import SplitUpperClassicalLSTM
+from neuralhydrology.modelzoo.splitupperquantumfrozenlstm import SplitUpperQuantumFrozenLSTM
+from neuralhydrology.modelzoo.splitupperrandompairfeaturelstm import SplitUpperRandomPairFeatureLSTM
 from neuralhydrology.modelzoo.stacked_forecast_lstm import StackedForecastLSTM
 from neuralhydrology.modelzoo.transformer import Transformer
 from neuralhydrology.utils.config import Config
@@ -40,7 +45,12 @@ SINGLE_FREQ_MODELS = [
     "stacked_forecast_lstm",
     "x_lstm",
     "quantumlstm",
-    "classicallstm"
+    "classicallstm",
+    "randomfeaturelstm",
+    "randompairfeaturelstm",
+    "splitupperclassicallstm",
+    "splitupperquantumfrozenlstm",
+    "splitupperrandompairfeaturelstm"
 ]
 AUTOREGRESSIVE_MODELS = ['arlstm']
 
@@ -77,6 +87,16 @@ def get_model(cfg: Config) -> nn.Module:
         model = CudaLSTM(cfg=cfg)
     elif cfg.model.lower() == "quantumlstm":
         model = QuantumLSTM(cfg=cfg)
+    elif cfg.model.lower() == "randomfeaturelstm":
+        model = RandomFeatureLSTM(cfg=cfg)
+    elif cfg.model.lower() == "randompairfeaturelstm":
+        model = RandomPairFeatureLSTM(cfg=cfg)
+    elif cfg.model.lower() == "splitupperclassicallstm":
+        model = SplitUpperClassicalLSTM(cfg=cfg)
+    elif cfg.model.lower() == "splitupperquantumfrozenlstm":
+        model = SplitUpperQuantumFrozenLSTM(cfg=cfg)
+    elif cfg.model.lower() == "splitupperrandompairfeaturelstm":
+        model = SplitUpperRandomPairFeatureLSTM(cfg=cfg)
     elif cfg.model.lower() == "ealstm":
         model = EALSTM(cfg=cfg)
     elif cfg.model.lower() == "customlstm":

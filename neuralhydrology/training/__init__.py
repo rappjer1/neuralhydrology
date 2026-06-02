@@ -41,7 +41,7 @@ def get_optimizer(model: torch.nn.Module, cfg: Config) -> torch.optim.Optimizer:
 def get_loss_obj(cfg: Config) -> loss.BaseLoss:
     """Get loss object, depending on the run configuration.
     
-    Currently supported are 'MSE', 'NSE', 'RMSE', 'GMMLoss', 'CMALLoss', and 'UMALLoss'.
+    Currently supported are 'MSE', 'NSE', 'RMSE', 'PinballLoss', 'QuantileLoss', 'GMMLoss', 'CMALLoss', and 'UMALLoss'.
     
     Parameters
     ----------
@@ -63,6 +63,8 @@ def get_loss_obj(cfg: Config) -> loss.BaseLoss:
         loss_obj = loss.MaskedNSELoss(cfg)
     elif cfg.loss.lower() == "rmse":
         loss_obj = loss.MaskedRMSELoss(cfg)
+    elif cfg.loss.lower() in ["pinballloss", "quantileloss"]:
+        loss_obj = loss.MaskedPinballLoss(cfg)
     elif cfg.loss.lower() == "gmmloss":
         loss_obj = loss.MaskedGMMLoss(cfg)
     elif cfg.loss.lower() == "cmalloss":

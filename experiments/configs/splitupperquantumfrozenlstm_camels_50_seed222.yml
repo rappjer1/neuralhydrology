@@ -1,0 +1,61 @@
+experiment_name: splitupperquantumfrozenlstm_camels_50_seed222
+run_dir: experiments/runs
+train_basin_file: experiments/basin_lists/camels_50_basin_diagnostic.txt
+validation_basin_file: experiments/basin_lists/camels_50_basin_diagnostic.txt
+test_basin_file: experiments/basin_lists/camels_50_basin_diagnostic.txt
+train_start_date: 01/10/1999
+train_end_date: 31/12/1999
+validation_start_date: 01/10/1999
+validation_end_date: 31/12/1999
+test_start_date: 01/10/1999
+test_end_date: 31/12/1999
+seed: 222
+device: cuda:0
+validate_every: 0
+validate_n_random_basins: 0
+metrics: []
+model: splitupperquantumfrozenlstm
+head: regression
+output_activation: linear
+hidden_size: 64
+initial_forget_bias: 3
+output_dropout: 0.0
+quantiles:
+- 0.05
+- 0.1
+- 0.5
+- 0.9
+- 0.95
+quantum_latent_dim: 4
+quantum_n_qubits: 4
+quantum_n_layers: 1
+quantum_backend: default.qubit
+quantum_shots:
+monotonic_quantiles: true
+optimizer: Adam
+loss: PinballLoss
+learning_rate:
+  0: 0.001
+batch_size: 2
+epochs: 20
+max_updates_per_epoch: 20
+clip_gradient_norm: 1
+predict_last_n: 1
+seq_length: 30
+num_workers: 0
+log_interval: 5
+log_tensorboard: false
+log_n_figures: 0
+save_weights_every: 1
+save_validation_results: false
+dataset: camels_us
+data_dir: 
+  R:/Code/quantum/neuralhydrology/data/basin_timeseries_v1p2_metForcing_obsFlow/basin_dataset_public_v1p2
+forcings:
+- daymet
+dynamic_inputs:
+- prcp(mm/day)
+target_variables:
+- QObs(mm/d)
+clip_targets_to_zero:
+- QObs(mm/d)

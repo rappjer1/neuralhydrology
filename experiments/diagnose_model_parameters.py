@@ -43,6 +43,7 @@ def _group_counts(model: torch.nn.Module) -> dict[str, int]:
     if head is not None:
         quantum_layer = getattr(head, "quantum_layer", None)
         classical_layer = getattr(head, "classical_layer", None)
+        random_feature_layer = getattr(head, "random_feature_layer", None)
         projection = getattr(head, "projection", None)
         output_layer = getattr(head, "output_layer", None)
         if projection is not None:
@@ -57,6 +58,10 @@ def _group_counts(model: torch.nn.Module) -> dict[str, int]:
             counts["head.classical_layer"] = _count_total_parameters(classical_layer)
             counts["head.classical_layer.trainable"] = _count_trainable_parameters(classical_layer)
             counts["head.classical_layer.frozen"] = _count_frozen_parameters(classical_layer)
+        if random_feature_layer is not None:
+            counts["head.random_feature_layer"] = _count_total_parameters(random_feature_layer)
+            counts["head.random_feature_layer.trainable"] = _count_trainable_parameters(random_feature_layer)
+            counts["head.random_feature_layer.frozen"] = _count_frozen_parameters(random_feature_layer)
         if output_layer is not None:
             counts["head.output_layer"] = _count_total_parameters(output_layer)
             counts["head.output_layer.trainable"] = _count_trainable_parameters(output_layer)

@@ -705,6 +705,30 @@ class Config(object):
         return self._cfg.get("freeze_quantum_layer", False)
 
     @property
+    def random_feature_seed(self) -> int:
+        return self._cfg.get("random_feature_seed", 0)
+
+    @property
+    def random_feature_latent_dim(self) -> int:
+        return self._cfg.get("random_feature_latent_dim", 4)
+
+    @property
+    def random_feature_n_features(self) -> int:
+        return self._cfg.get("random_feature_n_features", 4)
+
+    @property
+    def random_pair_feature_seed(self) -> int:
+        return self._cfg.get("random_pair_feature_seed", 0)
+
+    @property
+    def random_pair_feature_latent_dim(self) -> int:
+        return self._cfg.get("random_pair_feature_latent_dim", 4)
+
+    @property
+    def random_pair_feature_n_features(self) -> int:
+        return self._cfg.get("random_pair_feature_n_features", 4)
+
+    @property
     def monotonic_quantiles(self) -> bool:
         return self._cfg.get("monotonic_quantiles", False)
 

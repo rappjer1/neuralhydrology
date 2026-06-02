@@ -20,3 +20,10 @@ configs/*
 .ipynb_checkpoints/
 data/*
 docs/build/*
+
+# NeuralHydrology experiment outputs
+experiments/runs/
+*.pt
+optimizer_state_epoch*.pt
+model_epoch*.pt
+train_data/
