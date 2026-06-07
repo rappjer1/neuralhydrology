@@ -21,9 +21,58 @@ configs/*
 data/*
 docs/build/*
 
+# External geospatial downloads
+data/external/wbd_hu2/
+data/external/**/*.gpkg
+data/external/**/*.zip
+
 # NeuralHydrology experiment outputs
 experiments/runs/
 *.pt
 optimizer_state_epoch*.pt
 model_epoch*.pt
 train_data/
+
+# Large experiment outputs / caches
+experiments/runs/
+experiments/results/rating_curve_uncertainty/prediction_cache/
+experiments/results/rating_curve_uncertainty/full_eval_cached/
+experiments/results/rating_curve_uncertainty/full_eval_ensemble/jobs/
+experiments/results/rating_curve_uncertainty/full_eval_ensemble/target_cache/
+data/external/
+*.npz
+*.gpkg
+*.pt
+*.pth
+*.ckpt
+optimizer_state_epoch*.pt
+model_epoch*.pt
+train_data/
+__pycache__/
+
+# Raw / external / large data
+data/external/
+*.gpkg
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.zip
+
+# NeuralHydrology run outputs
+experiments/runs/
+optimizer_state_epoch*.pt
+model_epoch*.pt
+train_data/
+
+# Large rating-curve generated outputs
+experiments/results/rating_curve_uncertainty/prediction_cache/
+experiments/results/rating_curve_uncertainty/full_eval/
+experiments/results/rating_curve_uncertainty/full_eval_cached/
+experiments/results/rating_curve_uncertainty/full_eval_monolithic_snapshot/
+experiments/results/rating_curve_uncertainty/full_eval_ensemble/event_metric_sensitivity.csv
+experiments/results/rating_curve_uncertainty/full_eval_ensemble/hydrograph_examples.csv
+experiments/results/rating_curve_uncertainty/full_eval_ensemble/per_basin_metric_sensitivity.csv
+
+# Local smoke artifact
+quantum_smoke_test.py

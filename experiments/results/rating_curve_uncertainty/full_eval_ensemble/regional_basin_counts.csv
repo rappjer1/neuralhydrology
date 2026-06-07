@@ -1,0 +1,26 @@
+level,huc_02,region,n_basins
+huc2,01,Region 1,23
+huc2,02,Region 1,69
+huc2,03,Region 2,79
+huc2,06,Region 2,16
+huc2,04,Region 3,29
+huc2,05,Region 3,35
+huc2,07,Region 3,29
+huc2,09,Region 4,2
+huc2,10,Region 4,49
+huc2,08,Region 5,7
+huc2,11,Region 5,22
+huc2,12,Region 5,32
+huc2,13,Region 5,7
+huc2,14,Region 6,15
+huc2,15,Region 6,14
+huc2,16,Region 6,5
+huc2,18,Region 6,26
+huc2,17,Region 7,72
+region,,Region 1,92
+region,,Region 2,95
+region,,Region 3,93
+region,,Region 4,51
+region,,Region 5,68
+region,,Region 6,60
+region,,Region 7,72

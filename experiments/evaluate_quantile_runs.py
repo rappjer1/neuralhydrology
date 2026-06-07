@@ -58,10 +58,13 @@ def _interval_width(y_hat: torch.Tensor, mask: torch.Tensor, lower_idx: int, upp
     return width[mask].mean()
 
 
-def _crossing_rate(y_hat: torch.Tensor) -> tuple[float, int, int]:
+def _crossing_rate(y_hat: torch.Tensor, mask: torch.Tensor | None = None) -> tuple[float, int, int]:
     violations = y_hat[..., :-1] > y_hat[..., 1:]
-    violation_count = int(violations.sum().item())
-    comparison_count = violations.numel()
+    valid = torch.isfinite(y_hat[..., :-1]) & torch.isfinite(y_hat[..., 1:])
+    if mask is not None:
+        valid = valid & mask.unsqueeze(-1)
+    violation_count = int(violations[valid].sum().item())
+    comparison_count = int(valid.sum().item())
     rate = violation_count / comparison_count if comparison_count else math.nan
     return rate, violation_count, comparison_count
 
@@ -75,8 +78,9 @@ def _compute_metrics(y_hat: torch.Tensor,
                      quantiles: list[float],
                      space: str,
                      target_units: list[str] | None = None) -> dict[str, Any]:
-    mask = torch.isfinite(y)
+    observation_mask = torch.isfinite(y)
     prediction_mask = torch.isfinite(y_hat)
+    mask = observation_mask & prediction_mask.all(dim=-1)
     quantile_tensor = torch.tensor(quantiles, dtype=y_hat.dtype)
 
     q05_idx = _get_quantile_index(quantiles, 0.05)
@@ -87,7 +91,7 @@ def _compute_metrics(y_hat: torch.Tensor,
 
     pinball_by_quantile = _pinball_losses(y_hat, y, quantile_tensor, mask)
     q50_mae = torch.abs(y_hat[..., q50_idx] - y)[mask].mean()
-    crossing_rate, crossing_count, crossing_total = _crossing_rate(y_hat)
+    crossing_rate, crossing_count, crossing_total = _crossing_rate(y_hat, mask)
 
     finite_y = y[mask]
     high_flow_threshold = torch.quantile(finite_y, 0.9)
@@ -104,8 +108,9 @@ def _compute_metrics(y_hat: torch.Tensor,
     return {
         "space": space,
         "target_units": target_units,
-        "finite_observation_count": int(mask.sum().item()),
+        "finite_observation_count": int(observation_mask.sum().item()),
         "finite_prediction_count": int(prediction_mask.sum().item()),
+        "finite_pair_count": int(mask.sum().item()),
         "pinball_by_quantile": [float(value.item()) for value in pinball_by_quantile],
         "mean_pinball_loss": float(pinball_by_quantile.mean().item()),
         "q05_q95_coverage": float(_coverage(y_hat, y, mask, q05_idx, q95_idx).item()),
@@ -236,6 +241,7 @@ def _print_run_details(result: dict[str, Any]) -> None:
             print(f"target units after inverse transform: {metrics['target_units']}")
         print(f"finite observation count: {metrics['finite_observation_count']}")
         print(f"finite prediction count: {metrics['finite_prediction_count']}")
+        print(f"finite paired count used for metrics: {metrics['finite_pair_count']}")
         for quantile_name, loss in zip(result["quantile_names"], metrics["pinball_by_quantile"]):
             print(f"pinball loss {quantile_name}: {_format_float(loss)}")
     print()
@@ -254,6 +260,7 @@ def _print_comparison_table(results: list[dict[str, Any]]) -> None:
         ("crossing_rate", "crossing_rate"),
         ("finite_obs", "finite_observation_count"),
         ("finite_pred", "finite_prediction_count"),
+        ("finite_pairs", "finite_pair_count"),
         ("high_count", "high_flow_count"),
         ("high_q05_q95_cov", "high_q05_q95_coverage"),
         ("high_q50_mae", "high_q50_mae"),

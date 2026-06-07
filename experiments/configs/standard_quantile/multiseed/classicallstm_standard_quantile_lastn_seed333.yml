@@ -1,0 +1,104 @@
+# Standard-protocol ClassicalLSTM quantile baseline with CAMELS-US static attributes.
+experiment_name: classicallstm_standard_quantile_lastn_seed333
+run_dir: experiments/runs
+
+train_basin_file: examples/06-Finetuning/531_basin_list.txt
+validation_basin_file: examples/06-Finetuning/531_basin_list.txt
+test_basin_file: examples/06-Finetuning/531_basin_list.txt
+
+train_start_date: "01/10/1999"
+train_end_date: "30/09/2008"
+validation_start_date: "01/10/1980"
+validation_end_date: "30/09/1989"
+test_start_date: "01/10/1989"
+test_end_date: "30/09/1999"
+
+seed: 333
+device: cuda:0
+
+validate_every: 0
+validate_n_random_basins: 0
+metrics: []
+
+model: classicallstm
+head: regression
+
+hidden_size: 128
+initial_forget_bias: 3
+output_dropout: 0.4
+output_activation: linear
+
+quantiles:
+  - 0.05
+  - 0.1
+  - 0.5
+  - 0.9
+  - 0.95
+quantum_latent_dim: 4
+quantum_n_qubits: 4
+quantum_n_layers: 1
+quantum_backend: default.qubit
+quantum_shots: null
+freeze_quantum_layer: false
+monotonic_quantiles: true
+head_predict_last_n_only: true
+
+optimizer: Adam
+loss: PinballLoss
+learning_rate:
+  0: 1e-3
+  1: 5e-4
+batch_size: 256
+epochs: 3
+clip_gradient_norm: 1
+
+predict_last_n: 1
+seq_length: 365
+
+num_workers: 8
+log_interval: 5
+log_tensorboard: True
+save_weights_every: 1
+save_validation_results: False
+
+dataset: camels_us
+data_dir: R:/Code/quantum/neuralhydrology/data/basin_timeseries_v1p2_metForcing_obsFlow/basin_dataset_public_v1p2
+forcings:
+  - daymet
+dynamic_inputs:
+  - prcp(mm/day)
+  - srad(W/m2)
+  - tmax(C)
+  - tmin(C)
+  - vp(Pa)
+target_variables:
+  - QObs(mm/d)
+clip_targets_to_zero:
+  - QObs(mm/d)
+static_attributes:
+  - elev_mean
+  - slope_mean
+  - area_gages2
+  - frac_forest
+  - lai_max
+  - lai_diff
+  - gvf_max
+  - gvf_diff
+  - soil_depth_pelletier
+  - soil_depth_statsgo
+  - soil_porosity
+  - soil_conductivity
+  - max_water_content
+  - sand_frac
+  - silt_frac
+  - clay_frac
+  - carbonate_rocks_frac
+  - geol_permeability
+  - p_mean
+  - pet_mean
+  - aridity
+  - frac_snow
+  - high_prec_freq
+  - high_prec_dur
+  - low_prec_freq
+  - low_prec_dur

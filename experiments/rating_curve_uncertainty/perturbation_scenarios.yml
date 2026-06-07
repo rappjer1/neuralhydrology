@@ -1,0 +1,60 @@
+eps: 1.0e-6
+threshold_quantiles:
+  - 0.50
+  - 0.80
+  - 0.90
+  - 0.95
+  - 0.99
+default_activation_quantile: 0.80
+default_saturation_quantile: 0.99
+default_event_threshold_quantile: 0.95
+scenarios:
+  original:
+    kind: original
+    description: Unmodified observations.
+
+  tail_flatten_20:
+    kind: deterministic
+    tail_multiplier: 0.80
+    delta: -0.22314355131420976
+    activation_quantile: 0.80
+    saturation_quantile: 0.99
+    description: High-flow multiplier approaches 0.8 by basin q99.
+
+  tail_amplify_20:
+    kind: deterministic
+    tail_multiplier: 1.20
+    delta: 0.1823215567939546
+    activation_quantile: 0.80
+    saturation_quantile: 0.99
+    description: High-flow multiplier approaches 1.2 by basin q99.
+
+  tail_amplify_50:
+    kind: deterministic
+    tail_multiplier: 1.50
+    delta: 0.4054651081081644
+    activation_quantile: 0.80
+    saturation_quantile: 0.99
+    description: High-flow multiplier approaches 1.5 by basin q99.
+
+  tail_stochastic_moderate:
+    kind: stochastic
+    basin_bias_std: 0.10
+    event_noise_std: 0.15
+    activation_quantile: 0.80
+    saturation_quantile: 0.99
+    event_threshold_quantile: 0.95
+    realizations: 20
+    seed: 20260604
+    description: Basin-level rating bias plus event-coherent moderate high-flow noise.
+
+  tail_stochastic_strong:
+    kind: stochastic
+    basin_bias_std: 0.20
+    event_noise_std: 0.30
+    activation_quantile: 0.80
+    saturation_quantile: 0.99
+    event_threshold_quantile: 0.95
+    realizations: 20
+    seed: 20260605
+    description: Basin-level rating bias plus event-coherent strong high-flow noise.

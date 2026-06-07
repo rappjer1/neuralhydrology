@@ -60,6 +60,16 @@ class QuantumLSTM(BaseModel):
         if self.cfg.initial_forget_bias is not None:
             self.lstm.bias_hh_l0.data[self.cfg.hidden_size:2 * self.cfg.hidden_size] = self.cfg.initial_forget_bias
 
+    def _head_input(self, lstm_output: torch.Tensor) -> torch.Tensor:
+        if not self.cfg.head_predict_last_n_only:
+            return lstm_output
+        predict_last_n = self.cfg.predict_last_n
+        if not isinstance(predict_last_n, int):
+            if len(predict_last_n) != 1:
+                raise ValueError("head_predict_last_n_only currently supports only single-frequency predict_last_n.")
+            predict_last_n = list(predict_last_n.values())[0]
+        return lstm_output[:, -predict_last_n:, :]
+
     def forward(self, data: dict[str, torch.Tensor | dict[str, torch.Tensor]]) -> Dict[str, torch.Tensor]:
         """Perform a forward pass on the QuantumLSTM model.
 
@@ -85,6 +95,6 @@ class QuantumLSTM(BaseModel):
         c_n = c_n.transpose(0, 1)
 
         pred = {'lstm_output': lstm_output, 'h_n': h_n, 'c_n': c_n}
-        pred.update(self.head(self.dropout(lstm_output)))
+        pred.update(self.head(self.dropout(self._head_input(lstm_output))))
 
         return pred

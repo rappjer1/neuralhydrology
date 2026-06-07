@@ -733,6 +733,10 @@ class Config(object):
         return self._cfg.get("monotonic_quantiles", False)
 
     @property
+    def head_predict_last_n_only(self) -> bool:
+        return self._cfg.get("head_predict_last_n_only", False)
+
+    @property
     def per_basin_test_periods_file(self) -> Path:
         return self._cfg.get("per_basin_test_periods_file", None)
 
