@@ -1,0 +1,49 @@
+\section{dMG-aligned robustness details}
+
+\subsection{dMG baseline comparison}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{dmg_baseline_performance.pdf}
+\caption{Baseline performance for the dMG-aligned 20-epoch seed-ensemble robustness check. The baseline table is kept in the main manuscript; this figure is supplementary to avoid duplicate main-text emphasis.}
+\label{fig:s_dmg_baseline}
+\end{figure}
+
+\subsection{dMG NSE CDF}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{dmg_lstm_vs_dhbv_nse_cdf.pdf}
+\caption{Empirical CDF of per-basin NSE values for the dMG-aligned 20-epoch seed-ensemble robustness check.}
+\label{fig:s_dmg_nse_cdf}
+\end{figure}
+
+\subsection{dMG threshold-basis note}
+
+The dMG caches are external deterministic caches. They do not include NeuralHydrology configuration paths, so high-flow thresholds are computed from cached dMG simulation-period observed targets. This basis differs from the NeuralHydrology training-period threshold basis and is why dMG results are interpreted within their own robustness-check block.
+
+\subsection{Epoch20-vs-epoch50 seed111 sufficiency check}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{dmg_epoch20_vs_epoch50_baseline.pdf}
+\caption{Baseline skill deltas.}
+\end{subfigure}
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{dmg_epoch20_vs_epoch50_sensitivity.pdf}
+\caption{Sensitivity-pattern comparison.}
+\end{subfigure}
+\caption{dMG seed-111 epoch20-vs-epoch50 sufficiency check. Epoch50 did not materially improve baseline skill or change event peak-error sensitivity under predefined thresholds.}
+\label{fig:s_dmg_epoch_sufficiency}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{dMG epoch20-vs-epoch50 seed111 sufficiency summary.}
+\label{tab:dmg_sufficiency}
+\small
+\input{tables/dmg_sufficiency_summary.tex}
+\end{table}

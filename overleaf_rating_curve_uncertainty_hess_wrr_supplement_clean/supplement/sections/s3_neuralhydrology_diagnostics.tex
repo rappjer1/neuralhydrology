@@ -1,0 +1,35 @@
+\section{Additional NeuralHydrology diagnostics}
+
+\subsection{Deterministic CudaLSTM sanity CDF}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\linewidth]{standard_lstm_sanity_cdf.pdf}
+\caption{Deterministic CudaLSTM ensemble sanity check: distribution of test-period basin NSE values from the cached prediction set.}
+\label{fig:s_cudalstm_sanity}
+\end{figure}
+
+\subsection{Additional regional summaries}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\linewidth]{feng_style_huc2_regions_map.pdf}
+\caption{HUC2-derived regional grouping used for the post hoc regional sensitivity summaries.}
+\label{fig:s_region_map}
+\end{figure}
+
+\subsection{Regional basin counts and HUC2 mapping}
+
+\begin{table}[h]
+\centering
+\caption{Regional basin counts and HUC2 grouping.}
+\label{tab:regional_counts_supp}
+\input{tables/regional_basin_counts.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Full regional event metric highlights for selected scenarios.}
+\label{tab:regional_event_highlights}
+\input{tables/regional_event_highlights.tex}
+\end{table}

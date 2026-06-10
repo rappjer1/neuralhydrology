@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{p{0.18\linewidth}p{0.15\linewidth}p{0.29\linewidth}p{0.12\linewidth}X}
+\toprule
+Scenario & Type & Deterministic multiplier or stochastic variance & Realizations & Interpretation \\
+\midrule
+Flatten 20 & Deterministic & $\delta=\log(0.8)$; activation $Q_{0.80}$, saturation $Q_{0.99}$ & 1 & Directional lower high-flow target \\
+Amplify 20 & Deterministic & $\delta=\log(1.2)$; activation $Q_{0.80}$, saturation $Q_{0.99}$ & 1 & Moderate higher high-flow target \\
+Amplify 50 & Deterministic & $\delta=\log(1.5)$; activation $Q_{0.80}$, saturation $Q_{0.99}$ & 1 & Severe upper-tail stress test \\
+Stoch. moderate & Stochastic & Basin std. 0.10; event std. 0.15; event threshold $Q_{0.95}$ & 20 & Event-coherent moderate target variation \\
+Stoch. strong & Stochastic & Basin std. 0.20; event std. 0.30; event threshold $Q_{0.95}$ & 20 & Event-coherent stronger target variation \\
+\bottomrule
+\end{tabularx}

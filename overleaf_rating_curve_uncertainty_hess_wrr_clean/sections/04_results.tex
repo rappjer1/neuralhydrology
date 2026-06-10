@@ -1,0 +1,91 @@
+\section{Results}
+
+\subsection{Perturbation behavior}
+
+The perturbation audit confirms that target changes are concentrated in the high-flow tail. Non-event flows remain unchanged, tail-flattening lowers event magnitudes, tail-amplification raises event magnitudes, and stochastic scenarios preserve event timing while changing event scale. \Cref{fig:perturbation} shows the NeuralHydrology perturbation behavior for an example hydrograph and the distribution of scenario multipliers by flow percentile.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{perturbation_behavior.pdf}
+\caption{High-flow target perturbation behavior in the NeuralHydrology block. Left: example hydrograph under a tail-amplification scenario. Right: multiplier distribution by flow percentile across scenarios. The perturbations are applied only during high-flow target events and are used as sensitivity scenarios rather than calibrated gauge-specific uncertainty intervals.}
+\label{fig:perturbation}
+\end{figure}
+
+\subsection{Main NeuralHydrology ensemble sensitivity}
+
+Aggregate NeuralHydrology metrics shift in the expected direction under high-flow target changes. Tail flattening makes high-flow events easier to match, whereas tail amplification increases error and probabilistic loss. The shifts are visible but moderate for aggregate summaries such as $q_{50}$ NSE, $q_{50}$ MAE, mean pinball loss, and upper-tail miss rate (\Cref{fig:aggregate_sensitivity,tab:metric_shift_summary}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{aggregate_metric_sensitivity.pdf}
+\caption{NeuralHydrology aggregate metric-shift sensitivity for the test period. Values are perturbed-target metric minus original-target metric. Aggregate metrics move in the direction implied by each target perturbation, but the magnitude is modest compared with event-level summaries.}
+\label{fig:aggregate_sensitivity}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{NeuralHydrology test-period median metric shift by scenario. Values are perturbed-target metric minus original-target metric. Metrics use their native units, except upper miss rate is reported in percentage points.}
+\label{tab:metric_shift_summary}
+\resizebox{\linewidth}{!}{\input{tables/metric_shift_summary.tex}}
+\end{table}
+
+Event-level summaries are more sensitive because the perturbations are deliberately concentrated on basin $p_{99}$ high-flow events. Peak $q_{50}$ error and $q_{95}$ event pinball loss increase sharply under 50\% tail amplification (\Cref{fig:event_sensitivity}). Reliability summaries also respond to the target changes, especially in upper-tail coverage and miss-rate diagnostics (\Cref{fig:reliability_shift}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{event_metric_sensitivity.pdf}
+\caption{NeuralHydrology event-level sensitivity under high-flow target perturbations. Absolute $q_{50}$ error at event peak and $q_{95}$ event pinball loss move more strongly than aggregate scores because the perturbations target the flood-relevant tail.}
+\label{fig:event_sensitivity}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{reliability_metric_shift_summary.pdf}
+\caption{NeuralHydrology reliability and metric-shift sensitivity under high-flow target perturbations. The reliability panel shows interval behavior under original and amplified targets; the summary panel shows row-normalized metric shifts with raw deltas annotated.}
+\label{fig:reliability_shift}
+\end{figure}
+
+\subsection{Regional heterogeneity}
+
+Sensitivity is not spatially uniform. Broad HUC2-derived regional summaries show larger event-level shifts in some coastal and mountainous regions than in several interior and southeastern regions (\Cref{fig:regional_heatmaps}). These results are exploratory because the grouping is coarse, but they show that a single aggregate sensitivity number can obscure regional differences in high-flow target effects.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{regional_heatmaps_combined.pdf}
+\caption{Regional heatmaps of NeuralHydrology test-period event metric shifts under high-flow target perturbations. Panels show $q_{95}$ event pinball shift and peak $q_{50}$ error shift by broad HUC2-derived region and scenario.}
+\label{fig:regional_heatmaps}
+\end{figure}
+
+\subsection{dMG-aligned LSTM--dHBV robustness check}
+
+The dMG-aligned block compares deterministic 20-epoch seed ensembles for dMG LSTM and dHBV over the shared dMG simulation period. Baseline scores are similar across the two model families (\Cref{tab:dmg_baseline_metrics}). The dHBV ensemble has slightly higher NSE and lower MAE/RMSE, whereas the dMG LSTM ensemble has higher KGE. These differences are small relative to the event-level shifts produced by high-flow target perturbations.
+
+\begin{table}[t]
+\centering
+\caption{dMG-aligned 20-epoch seed-ensemble baseline metrics over the dMG simulation period. MAE and RMSE are in mm/day.}
+\label{tab:dmg_baseline_metrics}
+\input{tables/dmg_baseline_metrics.tex}
+\end{table}
+
+The perturbation response is similar for both dMG model families. Aggregate MAE shifts remain modest, while basin-$p_{99}$ peak-error shifts are much larger (\Cref{tab:dmg_perturbation_sensitivity,fig:dmg_perturbation_sensitivity}). This supports the interpretation that the event-sensitivity pattern is not unique to the NeuralHydrology workflow, while preserving the caveat that the dMG thresholds use cached simulation-period observations.
+
+As a sufficiency check, seed 111 was continued from 20 to 50 epochs. Baseline skill changed only slightly and event peak-error sensitivity was nearly unchanged, with epoch-50 versus epoch-20 sensitivity correlations greater than 0.99 for both dMG LSTM and dHBV. We therefore retain the 20-epoch three-seed dMG runs as a robustness check rather than a default-schedule dMG model study.
+
+\begin{table}[t]
+\centering
+\small
+\caption{dMG-aligned perturbation sensitivity. Values are median perturbed-target minus original-target shifts across the two dMG model-family ensembles. MAE and event peak-error shifts are in mm/day. The dMG threshold basis differs from the NeuralHydrology threshold basis, so these values are interpreted within the dMG robustness block only.}
+\label{tab:dmg_perturbation_sensitivity}
+\input{tables/dmg_perturbation_summary.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/dmg_perturbation_sensitivity.pdf}
+\caption{dMG-aligned perturbation sensitivity for the 20-epoch seed ensembles. The top panel compares aggregate qsim MAE shifts by scenario for dMG LSTM and dHBV. The bottom panel compares basin-$p_{99}$ event peak-error shifts.}
+\label{fig:dmg_perturbation_sensitivity}
+\end{figure}
+
+\subsection{Sensitivity synthesis}
+
+The main result is not a model-ranking claim. Ranking changes are retained as supplementary audit diagnostics because raw ranking figures are label-heavy and less interpretable than metric-shift summaries. The robust pattern is instead about magnitude: high-flow target perturbations move event-level peak-error and upper-tail loss summaries more strongly than aggregate scores. This pattern appears in the NeuralHydrology ensemble block and in the separate dMG-aligned LSTM--dHBV robustness check.

@@ -1,0 +1,17 @@
+\section{Experimental Design}
+
+\subsection{Main NeuralHydrology block}
+
+The main block uses CAMELS-US forcing, attribute, and discharge data through the NeuralHydrology workflow \citep{newman2015development,addor2017camels}. We evaluate two trained ensemble families. The CudaLSTM ensemble provides deterministic point predictions. The quantile LSTM ensemble provides predictive quantiles and median forecasts, enabling both point-style summaries and probabilistic reliability diagnostics.
+
+The main analysis uses cached predictions rather than re-running model training. For each period, model, basin, and date, the cache stores predictions and the original observed target. Perturbed target caches are generated from those observed targets, and evaluation scripts recompute metrics for each scenario.
+
+\subsection{dMG-aligned robustness block}
+
+The robustness block uses the dMG-preprocessed CAMELS representation. It compares deterministic 20-epoch seed ensembles for dMG LSTM and dHBV over the shared dMG simulation period. The two dMG model families use the same basin IDs, dates, sample indices, observed targets, and warmup handling. The block therefore isolates model-family behavior within the dMG workflow, while remaining separate from the NeuralHydrology analysis.
+
+The dMG block is intentionally labelled as a robustness check. It is not presented as a default-schedule dMG model study. A seed-111 continuation from 20 to 50 epochs is used only as a sufficiency check for the 20-epoch design.
+
+\subsection{Supplementary diagnostics}
+
+Several provenance and diagnostic figures are retained in the supplement rather than the main text: basin coverage, temporal split timelines, deterministic LSTM sanity checks, leave-one-region-out diagnostics, and ranking-change audits. These diagnostics support reproducibility and interpretation but are not the primary result.

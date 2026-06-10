@@ -1,0 +1,60 @@
+\section{Leave-one-region-out diagnostic}
+
+\subsection{Held-out region training/evaluation design}
+
+The leave-one-region-out analysis is an epoch-3 spatial stress test. Each broad region is excluded from model training and then evaluated on held-out basins from that region. It is not the main full-domain experiment.
+
+\subsection{Cache leakage validation statement}
+
+The cache gate checked that held-out caches contain only held-out basins for each region. The validation summary is provided in \Cref{tab:region_holdout_cache_validation}.
+
+\begin{table}[h]
+\centering
+\caption{Leave-one-region-out cache validation summary.}
+\label{tab:region_holdout_cache_validation}
+\small
+\input{tables/region_holdout_cache_validation.tex}
+\end{table}
+
+\subsection{Held-out baseline NSE by region}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.90\linewidth]{region_holdout_baseline_nse_by_region.pdf}
+\caption{Baseline $q_{50}$ NSE by held-out region for the epoch-3 leave-one-region-out diagnostic.}
+\label{fig:s_region_holdout_baseline}
+\end{figure}
+
+\subsection{Held-out event sensitivity heatmaps}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{region_holdout_event_sensitivity_summary.pdf}
+\caption{Event-sensitivity summary for the epoch-3 leave-one-region-out diagnostic.}
+\label{fig:s_region_holdout_event}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{region_holdout_metric_shift_heatmap_peak_error.pdf}
+\caption{Peak $q_{50}$ error shift.}
+\end{subfigure}
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{region_holdout_metric_shift_heatmap_q50_nse.pdf}
+\caption{$q_{50}$ NSE shift.}
+\end{subfigure}
+\caption{Additional leave-one-region-out metric-shift heatmaps.}
+\label{fig:s_region_holdout_metric_heatmaps}
+\end{figure}
+
+\subsection{Held-out ranking-change summary}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.90\linewidth]{region_holdout_ranking_change_by_region_scenario.pdf}
+\caption{Compact ranking-change audit for the epoch-3 leave-one-region-out diagnostic.}
+\label{fig:s_region_holdout_ranking}
+\end{figure}

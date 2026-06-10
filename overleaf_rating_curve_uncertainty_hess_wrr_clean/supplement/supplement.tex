@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\graphicspath{{../figures/}{../tables/}}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Supplementary Diagnostics for High-Flow Target Sensitivity}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Provenance Diagnostics}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{basin_train_eval_same_set_map.pdf}
+\caption{Basin coverage for the primary NeuralHydrology and dMG-aligned experiment blocks.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{basin_temporal_split_timeline.pdf}
+\caption{Temporal split structure for the experiment blocks.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\linewidth]{standard_lstm_sanity_cdf.pdf}
+\caption{Deterministic CudaLSTM ensemble sanity check: distribution of test-period basin NSE values from the cached prediction set.}
+\end{figure}
+
+\section{Leave-One-Region-Out Diagnostics}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{region_holdout_baseline_nse_by_region.pdf}
+\caption{Baseline $q_{50}$ NSE by held-out region for the epoch-3 leave-one-region-out NeuralHydrology diagnostic.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{region_holdout_event_sensitivity_summary.pdf}
+\caption{Event-sensitivity summary for the epoch-3 leave-one-region-out diagnostic.}
+\end{figure}
+
+\section{Ranking and dMG Detail}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{region_holdout_ranking_change_by_region_scenario.pdf}
+\caption{Compact ranking-change audit for the epoch-3 leave-one-region-out diagnostic. Ranking changes are supplementary because metric-shift magnitudes are the main result.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{dmg_lstm_vs_dhbv_nse_cdf.pdf}
+\caption{Empirical CDF of per-basin NSE values for the dMG-aligned 20-epoch seed-ensemble robustness check.}
+\end{figure}
+
+\end{document}

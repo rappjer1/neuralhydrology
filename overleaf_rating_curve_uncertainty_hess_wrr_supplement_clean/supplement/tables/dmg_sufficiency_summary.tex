@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{p{0.30\linewidth}p{0.22\linewidth}X}
+\toprule
+Check & Value & Interpretation \\
+\midrule
+dMG LSTM baseline delta & NSE +0.0121; MAE -0.0066 mm/day; median basin NSE +0.0298 & Below predefined material-change thresholds \\
+dHBV baseline delta & NSE +0.0041; MAE -0.0099 mm/day; median basin NSE +0.0176 & Below predefined material-change thresholds \\
+dMG LSTM event peak-error sensitivity correlation & 0.9925 vs seed111; 0.9953 vs ensemble & Sensitivity pattern nearly unchanged \\
+dHBV event peak-error sensitivity correlation & 0.9989 vs seed111; 0.9997 vs ensemble & Sensitivity pattern nearly unchanged \\
+Scenario order & Unchanged for both models & Supports retaining 20-epoch dMG block as robustness check \\
+\bottomrule
+\end{tabularx}

@@ -1,0 +1,8 @@
+\begin{tabularx}{\linewidth}{p{0.19\linewidth}p{0.22\linewidth}X p{0.18\linewidth}}
+\toprule
+Experiment & Models & Data / threshold basis & Role \\
+\midrule
+NeuralHydrology ensemble & CudaLSTM ensemble; Quantile LSTM ensemble & CAMELS-US NeuralHydrology prediction caches; training-period thresholds from model configuration files & Main target-sensitivity audit \\
+dMG-aligned robustness check & dMG LSTM ensemble; dHBV ensemble & dMG-preprocessed CAMELS bundle; cached simulation-period thresholds because no NeuralHydrology config paths are available & Same-target model-family check \\
+\bottomrule
+\end{tabularx}

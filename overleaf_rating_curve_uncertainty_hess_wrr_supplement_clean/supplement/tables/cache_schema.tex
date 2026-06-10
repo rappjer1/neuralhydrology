@@ -1,0 +1,16 @@
+\begin{tabularx}{\linewidth}{p{0.24\linewidth}X p{0.20\linewidth}}
+\toprule
+Field & Description & Used in main analysis? \\
+\midrule
+\texttt{model\_name} & Human-readable model family or cache identifier. & Yes \\
+\texttt{seed} & Training seed or ensemble marker. & Yes \\
+\texttt{basin\_id} & Basin identifier for each flattened row. & Yes \\
+\texttt{date} & Calendar date for each flattened row. & Yes \\
+\texttt{sample\_index\_within\_basin} & Row order within each basin after warmup and filtering. & Yes \\
+\texttt{observed\_q\_mm\_d} & Original observed discharge target in mm/day. & Yes \\
+\texttt{qsim\_mm\_d} & Deterministic simulated discharge in mm/day. & dMG and point metrics \\
+\texttt{q05}, \texttt{q10}, \texttt{q50}, \texttt{q90}, \texttt{q95} & Quantile predictions where available. & Quantile metrics \\
+\texttt{finite\_observed} & Finite-observation mask. & Yes \\
+\texttt{finite\_prediction} & Finite-prediction mask. & Yes \\
+\bottomrule
+\end{tabularx}

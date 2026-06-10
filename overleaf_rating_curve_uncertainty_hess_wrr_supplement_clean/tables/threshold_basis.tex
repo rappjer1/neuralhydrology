@@ -1,0 +1,8 @@
+\begin{tabularx}{\linewidth}{p{0.24\linewidth}p{0.30\linewidth}X}
+\toprule
+Experiment block & Threshold source & Interpretation \\
+\midrule
+NeuralHydrology ensemble & Training-period observations from NeuralHydrology configuration files & Main threshold basis; thresholds are estimated before validation/test scoring. \\
+dMG-aligned robustness check & Cached dMG simulation-period observations & Used because external deterministic caches lack NeuralHydrology configuration paths; interpret within the dMG block only. \\
+\bottomrule
+\end{tabularx}

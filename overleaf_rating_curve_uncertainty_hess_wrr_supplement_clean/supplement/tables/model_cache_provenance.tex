@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{p{0.18\linewidth}p{0.17\linewidth}p{0.11\linewidth}p{0.14\linewidth}X p{0.14\linewidth}p{0.13\linewidth}}
+\toprule
+Experiment block & Model & Seeds & Period & Cache directory & Output type & Role \\
+\midrule
+NeuralHydrology & CudaLSTM ensemble & 111, 222, 333 & test/validation & \texttt{prediction\_cache} & deterministic point & Main point-metric comparison \\
+NeuralHydrology & Quantile LSTM ensemble & 111, 222, 333 & test/validation & \texttt{prediction\_cache} & quantiles + median & Main probabilistic comparison \\
+dMG-aligned & dMG LSTM ensemble & 111, 222, 333 & dMG simulation & \texttt{prediction\_cache\_dmg\_aligned\_epoch20} & deterministic qsim & Same-target robustness check \\
+dMG-aligned & dHBV ensemble & 111, 222, 333 & dMG simulation & \texttt{prediction\_cache\_dmg\_aligned\_epoch20} & deterministic qsim & Same-target robustness check \\
+Region holdout & CudaLSTM/Quantile LSTM & 111, 222, 333 & held-out regions & \texttt{prediction\_cache\_region\_holdout\_epoch3} & point/quantile & Supplementary spatial stress test \\
+\bottomrule
+\end{tabularx}

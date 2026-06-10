@@ -1,0 +1,25 @@
+filename,source data,period,model,metric,notes,size_bytes
+standard_lstm_sanity_cdf.pdf,per_basin_metric_sensitivity.csv,test,CudaLSTM ensemble,q50 NSE,"Empirical basin CDF; x-axis fixed to [-1, 1]; no gridlines.",14765
+standard_lstm_sanity_cdf.png,per_basin_metric_sensitivity.csv,test,CudaLSTM ensemble,q50 NSE,"Empirical basin CDF; x-axis fixed to [-1, 1]; no gridlines.",120957
+perturbation_behavior.pdf,hydrograph_examples.csv; perturbation_audit_full.csv,test,target only,target multiplier,Event-centered +/-35 day hydrograph; NaNs inserted across date gaps; no gridlines.,18927
+perturbation_behavior.png,hydrograph_examples.csv; perturbation_audit_full.csv,test,target only,target multiplier,Event-centered +/-35 day hydrograph; NaNs inserted across date gaps; no gridlines.,368198
+dmg_multiplier_percentile_line.pdf,perturbation_audit_full.csv,dmg_simulation,target only,target multiplier,Compact median multiplier line plot; no gridlines.,15934
+dmg_multiplier_percentile_line.png,perturbation_audit_full.csv,dmg_simulation,target only,target multiplier,Compact median multiplier line plot; no gridlines.,193047
+aggregate_metric_sensitivity.pdf,per_basin_metric_sensitivity.csv,test,Quantile LSTM ensemble,q50 NSE; mean pinball,Two stacked CDF panels; no gridlines.,56661
+aggregate_metric_sensitivity.png,per_basin_metric_sensitivity.csv,test,Quantile LSTM ensemble,q50 NSE; mean pinball,Two stacked CDF panels; no gridlines.,519146
+event_metric_sensitivity.pdf,event_metric_sensitivity.csv,test,Quantile LSTM ensemble,peak q50 error; q95 event pinball,Two stacked event CDF panels; no gridlines.,59601
+event_metric_sensitivity.png,event_metric_sensitivity.csv,test,Quantile LSTM ensemble,peak q50 error; q95 event pinball,Two stacked event CDF panels; no gridlines.,531200
+reliability_metric_shift_summary.pdf,reliability.csv; metric_sensitivity_summary.csv; event_sensitivity_summary.csv,test,Quantile LSTM ensemble,reliability; median metric deltas,Heatmap colors row-normalized; miss rate annotations in percentage points; no gridlines.,34528
+reliability_metric_shift_summary.png,reliability.csv; metric_sensitivity_summary.csv; event_sensitivity_summary.csv,test,Quantile LSTM ensemble,reliability; median metric deltas,Heatmap colors row-normalized; miss rate annotations in percentage points; no gridlines.,596057
+feng_style_huc2_regions_map.pdf,experiments\figures\rating_curve_uncertainty\full_eval_ensemble\regional\feng_style_huc2_regions_map.png,test,regional assignment,basin region,Re-exported regional map; no axes or gridlines.,576806
+feng_style_huc2_regions_map.png,experiments\figures\rating_curve_uncertainty\full_eval_ensemble\regional\feng_style_huc2_regions_map.png,test,regional assignment,basin region,Re-exported regional map; no axes or gridlines.,614743
+regional_heatmap_q95_event_pinball_shift.pdf,regional_event_sensitivity_summary.csv,test,Quantile LSTM ensemble,q95 event pinball,Standalone full-width regional heatmap; two-decimal annotations; no gridlines.,44306
+regional_heatmap_q95_event_pinball_shift.png,regional_event_sensitivity_summary.csv,test,Quantile LSTM ensemble,q95 event pinball,Standalone full-width regional heatmap; two-decimal annotations; no gridlines.,311668
+regional_heatmap_peak_q50_error_shift.pdf,regional_event_sensitivity_summary.csv,test,Quantile LSTM ensemble,peak q50 error,Standalone full-width regional heatmap; two-decimal annotations; no gridlines.,44693
+regional_heatmap_peak_q50_error_shift.png,regional_event_sensitivity_summary.csv,test,Quantile LSTM ensemble,peak q50 error,Standalone full-width regional heatmap; two-decimal annotations; no gridlines.,340199
+regional_heatmaps_combined.pdf,regional_event_sensitivity_summary.csv,test,Quantile LSTM ensemble,q95 event pinball; peak q50 error,Two vertically stacked full-width regional heatmaps; two-decimal annotations; no gridlines.,63814
+regional_heatmaps_combined.png,regional_event_sensitivity_summary.csv,test,Quantile LSTM ensemble,q95 event pinball; peak q50 error,Two vertically stacked full-width regional heatmaps; two-decimal annotations; no gridlines.,641288
+dmg_perturbation_sensitivity.pdf,per_basin_metric_sensitivity.csv; event_metric_sensitivity.csv,dmg_simulation,dMG LSTM ensemble; dHBV ensemble,qsim MAE shift; event peak-error shift,Grouped bars with two-decimal annotations; no gridlines.,15311
+dmg_perturbation_sensitivity.png,per_basin_metric_sensitivity.csv; event_metric_sensitivity.csv,dmg_simulation,dMG LSTM ensemble; dHBV ensemble,qsim MAE shift; event peak-error shift,Grouped bars with two-decimal annotations; no gridlines.,371173
+dmg_lstm_vs_dhbv_nse_cdf.pdf,prediction_cache_dmg_aligned_epoch20/*.npz,dmg_simulation,dMG LSTM ensemble; dHBV ensemble,per-basin NSE CDF,Same-target dMG-aligned 20-epoch model-family comparison; no gridlines.,19996
+dmg_lstm_vs_dhbv_nse_cdf.png,prediction_cache_dmg_aligned_epoch20/*.npz,dmg_simulation,dMG LSTM ensemble; dHBV ensemble,per-basin NSE CDF,Same-target dMG-aligned 20-epoch model-family comparison; no gridlines.,188123

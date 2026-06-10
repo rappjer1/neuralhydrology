@@ -1,0 +1,245 @@
+{
+  "baseline_material_change_vs_epoch20_seed111": false,
+  "baseline_material_change_vs_epoch20_ensemble": false,
+  "sensitivity_stable_vs_epoch20_seed111": true,
+  "sensitivity_stable_vs_epoch20_ensemble": true,
+  "run_seeds_222_333_to_epoch50": false,
+  "dmg_epoch20_defensible_as_robustness_check": true,
+  "manuscript_recommendation": "Keep epoch20 dMG as a robustness check with a sufficiency note.",
+  "remaining_caveats": [
+    "epoch50 is still not the documented dMG LSTM default of 300 epochs",
+    "stylized perturbation and rating-curve uncertainty caveat remains",
+    "dMG threshold basis remains cached simulation-period observations",
+    "evaluation-only design does not test training with perturbed labels"
+  ],
+  "diagnostics": {
+    "epoch20_seed111": {
+      "dmg_lstm": {
+        "qsim_nse_shift": {
+          "correlation": 0.4511615152047249,
+          "scenario_order_unchanged": false,
+          "reference_order": [
+            "tail_amplify_50",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_stochastic_moderate",
+            "tail_flatten_20"
+          ],
+          "candidate_order": [
+            "tail_stochastic_strong",
+            "tail_flatten_20",
+            "tail_amplify_50",
+            "tail_stochastic_moderate",
+            "tail_amplify_20"
+          ]
+        },
+        "qsim_mae_shift": {
+          "correlation": 0.9879704499176575,
+          "scenario_order_unchanged": false,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_amplify_20",
+            "tail_stochastic_strong",
+            "tail_amplify_50"
+          ]
+        },
+        "basin_p99_peak_error_shift": {
+          "correlation": 0.9925332490710003,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ]
+        }
+      },
+      "dhbv": {
+        "qsim_nse_shift": {
+          "correlation": 0.9997670236191502,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_amplify_50",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_stochastic_moderate",
+            "tail_flatten_20"
+          ],
+          "candidate_order": [
+            "tail_amplify_50",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_stochastic_moderate",
+            "tail_flatten_20"
+          ]
+        },
+        "qsim_mae_shift": {
+          "correlation": 0.9999921213122434,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ]
+        },
+        "basin_p99_peak_error_shift": {
+          "correlation": 0.9989039406396646,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ]
+        }
+      }
+    },
+    "epoch20_ensemble": {
+      "dmg_lstm": {
+        "qsim_nse_shift": {
+          "correlation": 0.6374267917833323,
+          "scenario_order_unchanged": false,
+          "reference_order": [
+            "tail_amplify_50",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_stochastic_moderate",
+            "tail_flatten_20"
+          ],
+          "candidate_order": [
+            "tail_stochastic_strong",
+            "tail_flatten_20",
+            "tail_amplify_50",
+            "tail_stochastic_moderate",
+            "tail_amplify_20"
+          ]
+        },
+        "qsim_mae_shift": {
+          "correlation": 0.9948190382766401,
+          "scenario_order_unchanged": false,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_amplify_20",
+            "tail_stochastic_strong",
+            "tail_amplify_50"
+          ]
+        },
+        "basin_p99_peak_error_shift": {
+          "correlation": 0.995306061176879,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ]
+        }
+      },
+      "dhbv": {
+        "qsim_nse_shift": {
+          "correlation": 0.9997643629466351,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_amplify_50",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_stochastic_moderate",
+            "tail_flatten_20"
+          ],
+          "candidate_order": [
+            "tail_amplify_50",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_stochastic_moderate",
+            "tail_flatten_20"
+          ]
+        },
+        "qsim_mae_shift": {
+          "correlation": 0.9999378082866045,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ]
+        },
+        "basin_p99_peak_error_shift": {
+          "correlation": 0.9997093122783707,
+          "scenario_order_unchanged": true,
+          "reference_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ],
+          "candidate_order": [
+            "tail_flatten_20",
+            "tail_stochastic_moderate",
+            "tail_stochastic_strong",
+            "tail_amplify_20",
+            "tail_amplify_50"
+          ]
+        }
+      }
+    }
+  }
+}

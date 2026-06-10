@@ -1,0 +1,45 @@
+\section{Supplementary methods and implementation details}
+
+\subsection{Prediction cache schema}
+
+The target-sensitivity audit is built on prediction caches rather than direct model reruns. \Cref{tab:cache_schema} lists the fields required by the evaluation scripts. The key design constraint is that prediction fields remain fixed while the observed target field is transformed by scenario.
+
+\begin{table}[h]
+\centering
+\caption{Prediction cache schema used by the target-sensitivity audit.}
+\label{tab:cache_schema}
+\small
+\input{tables/cache_schema.tex}
+\end{table}
+
+\subsection{Perturbation implementation details}
+
+The deterministic perturbation code uses a smooth high-flow weight from the basin-specific $Q_{0.80}$ threshold to the $Q_{0.99}$ threshold. The transition uses a cubic smoothstep function, so perturbation strength changes continuously across the upper tail. Exact zero flows are preserved and negative perturbed values are clipped to zero.
+
+\subsection{Stochastic perturbation parameters}
+
+The stochastic scenarios apply a basin-level log-amplitude perturbation plus an event-level log-amplitude perturbation. The event threshold is $Q_{0.95}$, and contiguous exceedance days are grouped into events. Scenario parameters are summarized in \Cref{tab:perturbation_params}. The main manuscript reports the equation and interpretation, while this supplement records the implementation values.
+
+\begin{table}[h]
+\centering
+\caption{Perturbation scenario parameters.}
+\label{tab:perturbation_params}
+\small
+\input{tables/perturbation_parameters.tex}
+\end{table}
+
+\subsection{Metric implementation notes}
+
+Aggregate point metrics are computed over finite observed and predicted samples. Quantile metrics use the same target rows but evaluate the quantile forecast arrays. Event metrics use basin-specific event masks and are summarized across high-flow events. For dMG-aligned caches, deterministic qsim outputs are mapped to the same flattened cache schema before scoring.
+
+\subsection{Threshold-source metadata}
+
+\Cref{tab:threshold_source_metadata} records why the two experiment blocks use different threshold sources. This distinction is central to interpretation: dMG values should be read within the dMG block and not pooled numerically with NeuralHydrology threshold-based values.
+
+\begin{table}[h]
+\centering
+\caption{Threshold-source metadata.}
+\label{tab:threshold_source_metadata}
+\small
+\input{tables/threshold_source_metadata.tex}
+\end{table}

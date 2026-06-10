@@ -1,0 +1,12 @@
+\begin{tabularx}{\linewidth}{p{0.17\linewidth}p{0.27\linewidth}p{0.25\linewidth}X}
+\toprule
+Scenario & Target operation & Sensitivity question & Interpretation caveat \\
+\midrule
+Original & Unmodified observed discharge & Reference evaluation target & Not an error-free truth standard \\
+Flatten 20 & High-flow tail compressed by 20\% & What if inferred event discharge is lower? & Stylized optimistic high-flow adjustment \\
+Amplify 20 & High-flow tail increased by 20\% & What if inferred event discharge is moderately higher? & Not station-specific recalibration \\
+Amplify 50 & High-flow tail increased by 50\% & How sensitive are metrics to severe tail changes? & Stress-test magnitude \\
+Stoch. moderate & Event-coherent stochastic tail perturbation & How do event-scale target changes affect scores? & Preserves timing, varies magnitude \\
+Stoch. strong & Larger event-coherent stochastic perturbation & How robust are event metrics to stronger random event changes? & Sensitivity scenario, not posterior interval \\
+\bottomrule
+\end{tabularx}

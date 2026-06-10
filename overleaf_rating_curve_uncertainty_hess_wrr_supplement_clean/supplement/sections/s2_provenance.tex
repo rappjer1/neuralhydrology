@@ -1,0 +1,37 @@
+\section{Experiment provenance}
+
+\subsection{Basin coverage and temporal split}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{basin_train_eval_same_set_map.pdf}
+\caption{Basin coverage for the primary NeuralHydrology and dMG-aligned experiment blocks.}
+\label{fig:s_basin_coverage}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{basin_temporal_split_timeline.pdf}
+\caption{Temporal split structure for the experiment blocks.}
+\label{fig:s_temporal_split}
+\end{figure}
+
+\subsection{Model cache provenance}
+
+\Cref{tab:model_cache_provenance} summarizes the model/cache provenance used in the main and supplement analyses. No raw CAMELS data or model code were modified for these manuscript revisions.
+
+\begin{table}[h]
+\centering
+\caption{Model/cache provenance.}
+\label{tab:model_cache_provenance}
+\scriptsize
+\input{tables/model_cache_provenance.tex}
+\end{table}
+
+\subsection{NeuralHydrology configuration summary}
+
+The NeuralHydrology block uses cached predictions from the CudaLSTM and Quantile LSTM ensemble workflows. Training-period thresholds are recovered from NeuralHydrology configuration paths stored in the cache registry. The supplement does not duplicate the full configuration files.
+
+\subsection{dMG-aligned configuration summary}
+
+The dMG-aligned block uses the dMG-preprocessed CAMELS representation and deterministic caches for dMG LSTM and dHBV. It uses cached simulation-period thresholds because those external caches do not store NeuralHydrology configuration paths.

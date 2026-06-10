@@ -114,6 +114,20 @@ def _first_config_path(value: Any) -> Path:
     return Path(paths[0])
 
 
+def _metadata_path(row: dict[str, Any]) -> Path:
+    metadata_file = row.get("metadata_file")
+    if metadata_file:
+        path = Path(str(metadata_file))
+    else:
+        path = Path(str(row["cache_file"])).with_suffix(".json")
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Missing cache metadata for {row.get('model_name')} seed{row.get('seed')}: {path}. "
+            "Add metadata_file to the cache registry or place a sibling JSON next to cache_file."
+        )
+    return path
+
+
 def _write_csv_atomic(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     columns: list[str] = []
@@ -201,7 +215,7 @@ def _model_selected(row: dict[str, Any], models: list[str]) -> bool:
 
 
 def _load_cached_run(row: dict[str, Any]) -> RunData:
-    with Path(row["metadata_file"]).open("r", encoding="utf-8") as fp:
+    with _metadata_path(row).open("r", encoding="utf-8") as fp:
         metadata = json.load(fp)
     arrays = np.load(row["cache_file"])
     quantiles = [float(q) for q in metadata["quantiles"]]
@@ -213,7 +227,7 @@ def _load_cached_run(row: dict[str, Any]) -> RunData:
             y_hat_columns.append(np.asarray(arrays[_quantile_column(quantile)], dtype=np.float64))
     y_hat = np.stack(y_hat_columns, axis=1)
     return RunData(
-        run_dir=Path(metadata["run_dir"]),
+        run_dir=Path(str(metadata.get("run_dir") or row.get("source_dir") or Path(str(row["cache_file"])).parent)),
         source="prediction_cache",
         model=str(metadata["model_name"]),
         seed=_coerce_seed(metadata["seed"]),
@@ -278,11 +292,63 @@ def _job_registry_update(output_dir: Path, payload: dict[str, Any]) -> None:
     _write_csv_atomic(path, rows)
 
 
-def _compute_thresholds(output_dir: Path, cache_rows: list[dict[str, Any]], basin_file: Path | None) -> dict[str, dict[str, dict[str, float]]]:
+def _config_path_available(row: dict[str, Any]) -> bool:
+    return bool(str(row.get("config_path", "")).strip())
+
+
+def _resolve_threshold_source(period_rows: list[dict[str, Any]], requested: str | None) -> str:
+    if requested is not None:
+        return requested
+    if period_rows and _config_path_available(period_rows[0]):
+        return "config_train"
+    return "cache_observed_period"
+
+
+def _threshold_rows_from_cache_observed(
+    thresholds: dict[str, dict[str, float]],
+    period: str,
+    note: str,
+) -> list[dict[str, Any]]:
+    rows = []
+    for basin, values in sorted(thresholds.items()):
+        row = {
+            "period": period,
+            "basin_id": basin,
+            "threshold_source": "cache_observed_period",
+            "threshold_period": period,
+            "train_start_date": "",
+            "train_end_date": "",
+            "note": note,
+        }
+        row.update(values)
+        rows.append(row)
+    return rows
+
+
+def _observed_by_basin_from_cache(run: RunData, basins: list[str] | None) -> dict[str, np.ndarray]:
+    selected = set(str(basin) for basin in basins) if basins is not None else set(run.basin_id.astype(str))
+    observed_by_basin: dict[str, np.ndarray] = {}
+    basin_ids = run.basin_id.astype(str)
+    for basin in sorted(selected):
+        values = run.observed[basin_ids == basin]
+        if values.size:
+            observed_by_basin[basin] = values[np.isfinite(values)]
+    return observed_by_basin
+
+
+def _compute_thresholds(
+    output_dir: Path,
+    cache_rows: list[dict[str, Any]],
+    basin_file: Path | None,
+    threshold_source: str | None,
+) -> tuple[dict[str, dict[str, dict[str, float]]], dict[str, dict[str, str]]]:
     thresholds_by_period: dict[str, dict[str, dict[str, float]]] = {}
+    threshold_metadata_by_period: dict[str, dict[str, str]] = {}
+    threshold_rows: list[dict[str, Any]] = []
     for period in sorted({str(row["period"]) for row in cache_rows}):
         period_rows = [row for row in cache_rows if str(row["period"]) == period]
-        cfg = Config(_first_config_path(period_rows[0]["config_path"]))
+        source = _resolve_threshold_source(period_rows, threshold_source)
+        note = ""
         if basin_file is not None:
             basins = _read_basin_file(basin_file)
         else:
@@ -290,11 +356,50 @@ def _compute_thresholds(output_dir: Path, cache_rows: list[dict[str, Any]], basi
             basins = sorted(set(run.basin_id.astype(str)))
         from perturbation_utils import compute_basin_thresholds
 
-        train_observed = _load_training_observations(cfg, basins)
-        thresholds = compute_basin_thresholds(train_observed)
+        if source == "config_train":
+            if not _config_path_available(period_rows[0]):
+                raise ValueError(
+                    f"Cannot compute config_train thresholds for period={period}: cache registry row has no "
+                    "config_path. Use --threshold-source cache_observed_period for external deterministic caches."
+                )
+            config_path = _first_config_path(period_rows[0]["config_path"])
+            if not config_path.exists():
+                raise FileNotFoundError(
+                    f"Cannot compute config_train thresholds for period={period}: config_path does not exist: "
+                    f"{config_path}. Use --threshold-source cache_observed_period only if cached-period "
+                    "observations are scientifically appropriate for this evaluation."
+                )
+            cfg = Config(config_path)
+            train_observed = _load_training_observations(cfg, basins)
+            thresholds = compute_basin_thresholds(train_observed)
+            threshold_rows.extend(_threshold_rows(thresholds, period, cfg))
+            note = "Thresholds computed from NeuralHydrology training observations using config_path."
+            threshold_period = "train"
+        elif source == "cache_observed_period":
+            run = _load_cached_run(_canonical_cache_row(cache_rows, period))
+            observed_by_basin = _observed_by_basin_from_cache(run, basins)
+            if not observed_by_basin:
+                raise ValueError(
+                    f"Cannot compute cache_observed_period thresholds for period={period}: no finite cached "
+                    "observed_q_mm_d values were available."
+                )
+            thresholds = compute_basin_thresholds(observed_by_basin)
+            note = (
+                "Thresholds computed from cached period observations because no NeuralHydrology config_path "
+                "was available."
+            )
+            threshold_rows.extend(_threshold_rows_from_cache_observed(thresholds, period, note))
+            threshold_period = period
+        else:
+            raise ValueError(f"Unsupported threshold source: {source}")
         thresholds_by_period[period] = thresholds
-        _write_csv_atomic(output_dir / "training_thresholds.csv", _threshold_rows(thresholds, period, cfg))
-    return thresholds_by_period
+        threshold_metadata_by_period[period] = {
+            "threshold_source": source,
+            "threshold_period": threshold_period,
+            "threshold_note": note,
+        }
+    _write_csv_atomic(output_dir / "training_thresholds.csv", threshold_rows)
+    return thresholds_by_period, threshold_metadata_by_period
 
 
 def _canonical_cache_row(cache_rows: list[dict[str, Any]], period: str) -> dict[str, Any]:
@@ -307,7 +412,7 @@ def _canonical_cache_row(cache_rows: list[dict[str, Any]], period: str) -> dict[
         family = str(row.get("model_family", ""))
         return (
             0 if family == "deterministic" else 1,
-            0 if model_name == "standard_cudalstm" else 1,
+            0 if model_name in {"standard_cudalstm", "standard_cudalstm_ensemble"} else 1,
             model_name,
             _seed_sort_value(row["seed"]),
         )
@@ -378,6 +483,7 @@ def _build_target_cache(canonical_row: dict[str, Any],
                         scenario: dict[str, Any],
                         realization: int,
                         thresholds: dict[str, dict[str, float]],
+                        threshold_metadata: dict[str, str],
                         output_dir: Path,
                         overwrite: bool) -> None:
     period = str(canonical_row["period"])
@@ -419,6 +525,9 @@ def _build_target_cache(canonical_row: dict[str, Any],
         "target_cache_file": str(npz_path),
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "target_cache_build_seconds": build_seconds,
+        "threshold_source": threshold_metadata.get("threshold_source", ""),
+        "threshold_period": threshold_metadata.get("threshold_period", ""),
+        "threshold_note": threshold_metadata.get("threshold_note", ""),
         "perturbation_rows": _json_safe(perturbation_rows),
         "example_rows": _json_safe(example_rows),
     }
@@ -871,6 +980,7 @@ def _planned_target_caches(cache_rows: list[dict[str, Any]],
 
 def _build_target_caches(plans: list[tuple[dict[str, Any], str, dict[str, Any], int, bool]],
                          thresholds_by_period: dict[str, dict[str, dict[str, float]]],
+                         threshold_metadata_by_period: dict[str, dict[str, str]],
                          output_dir: Path,
                          overwrite: bool) -> None:
     for canonical_row, scenario_name, scenario, realization, exists in plans:
@@ -886,6 +996,7 @@ def _build_target_caches(plans: list[tuple[dict[str, Any], str, dict[str, Any], 
             scenario,
             realization,
             thresholds_by_period[str(canonical_row["period"])],
+            threshold_metadata_by_period[str(canonical_row["period"])],
             output_dir,
             overwrite,
         )
@@ -917,7 +1028,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--basin-file", type=Path, default=DEFAULT_BASIN_FILE)
-    parser.add_argument("--periods", nargs="+", default=["validation", "test"], choices=["validation", "test"])
+    parser.add_argument("--periods", nargs="+", default=["validation", "test"])
     parser.add_argument("--scenario-file", type=Path, default=DEFAULT_SCENARIO_FILE)
     parser.add_argument("--scenarios", nargs="*", default=DETERMINISTIC_SCENARIOS)
     parser.add_argument("--stochastic-realizations", type=int, default=5)
@@ -930,6 +1041,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--build-target-cache-only", action="store_true")
     parser.add_argument("--score-from-target-cache", action="store_true")
     parser.add_argument("--overwrite-target-cache", action="store_true")
+    parser.add_argument("--threshold-source", choices=["config_train", "cache_observed_period"], default=None)
     parser.add_argument("--max-jobs", type=int, default=None)
     parser.add_argument("--aggregate-only", action="store_true")
     parser.add_argument("--list-missing", action="store_true")
@@ -972,8 +1084,19 @@ def main() -> None:
             return
 
     if missing_targets or args.overwrite_target_cache:
-        thresholds_by_period = _compute_thresholds(args.output_dir, cache_rows, args.basin_file)
-        _build_target_caches(target_plans, thresholds_by_period, args.output_dir, args.overwrite_target_cache)
+        thresholds_by_period, threshold_metadata_by_period = _compute_thresholds(
+            args.output_dir,
+            cache_rows,
+            args.basin_file,
+            args.threshold_source,
+        )
+        _build_target_caches(
+            target_plans,
+            thresholds_by_period,
+            threshold_metadata_by_period,
+            args.output_dir,
+            args.overwrite_target_cache,
+        )
     else:
         print("all requested target caches exist; skipping threshold computation", flush=True)
     if args.build_target_cache_only:

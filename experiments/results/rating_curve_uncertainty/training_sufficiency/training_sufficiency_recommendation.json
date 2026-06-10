@@ -1,0 +1,78 @@
+{
+  "recommendation": "Run a dMG rerun pilot and region-holdout continuation pilot before any full longer training. Prioritize dMG if it remains in the main text; move leave-one-region-out to supplement unless epoch20 pilot is run.",
+  "classification": {
+    "main_neuralhydrology_cached_ensemble": "no retraining needed",
+    "dmg_aligned_epoch20": "recommended if kept in main text as model-family robustness evidence; optional if clearly framed as diagnostic",
+    "region_holdout_epoch3": "recommended if kept in main text as spatial-generalization evidence; optional if moved to supplement"
+  },
+  "decision_gates": {
+    "dmg_small_baseline_change": "median NSE change < 0.03",
+    "event_pattern_stable": "event peak-error shift pattern correlation > 0.9 and scenario ordering unchanged",
+    "ranking_secondary": "ranking heatmap changes do not override stable metric-shift heatmaps"
+  },
+  "runtime_estimates": {
+    "dmg_seconds_per_epoch": {
+      "dmg_lstm": 7.5,
+      "dhbv": 317.6333333333333
+    },
+    "region_seconds_per_epoch": {
+      "standard_cudalstm": 156.8952380952381,
+      "classicallstm": 87.20476190476191
+    },
+    "option_1a_dmg_100_hours_new_dir": 27.094444444444445,
+    "option_1b_dmg_defaults_hours_new_dir": 28.344444444444445,
+    "option_2a_region_20_hours_new_dir": 28.47833333333334,
+    "option_2b_region_50_hours_new_dir": 71.19583333333334,
+    "option_2c_region_main20_hours_new_dir": 28.47833333333334,
+    "option_3_minimal_full_robustness_hours_new_dir": 55.57277777777779
+  },
+  "counts": {
+    "dmg_aligned_epoch20": {
+      "runs": 6,
+      "prediction_files": 6,
+      "baseline_metrics": 6,
+      "completed_epoch_min": 20,
+      "completed_epoch_max": 20,
+      "models": [
+        "dhbv",
+        "dmg_lstm"
+      ],
+      "seeds": [
+        "111",
+        "222",
+        "333"
+      ]
+    },
+    "region_holdout_epoch3": {
+      "runs": 42,
+      "prediction_files": 42,
+      "baseline_metrics": 42,
+      "completed_epoch_min": 3,
+      "completed_epoch_max": 3,
+      "models": [
+        "classicallstm",
+        "standard_cudalstm"
+      ],
+      "seeds": [
+        "111",
+        "222",
+        "333"
+      ],
+      "regions": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    }
+  },
+  "disk": {
+    "dmg_epoch20_outputs_gb": "0.37",
+    "region_epoch3_runs_gb": "2.56",
+    "disk_note": "Longer training disk cost scales mostly with saved checkpoints; caches add hundreds of MB per ensemble import/evaluation."
+  },
+  "next_command": "R:\\Code\\Envs\\dhbv_generic\\python.exe experiments\\dhbv\\run_dmg_aligned_full_seed.py --model both --seed 111 --device cuda:0 --max-epochs 50 --skip-existing --output-dir experiments\\results\\dmg_aligned_benchmark\\full_seed111_epoch50"
+}

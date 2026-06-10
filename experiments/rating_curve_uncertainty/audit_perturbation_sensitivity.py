@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -363,8 +364,46 @@ def _best_event_models(event_summary: pd.DataFrame) -> str:
     return "; ".join(rows[:20]) if rows else "not available"
 
 
+def _threshold_wording(results_dir: Path) -> str:
+    metadata_paths = sorted((results_dir / "target_cache").glob("*.json"))
+    threshold_sources: set[str] = set()
+    threshold_periods: set[str] = set()
+    for path in metadata_paths:
+        try:
+            with path.open("r", encoding="utf-8") as fp:
+                metadata = json.load(fp)
+        except (OSError, json.JSONDecodeError):
+            continue
+        source = str(metadata.get("threshold_source", "")).strip()
+        period = str(metadata.get("threshold_period", "")).strip()
+        if source:
+            threshold_sources.add(source)
+        if period:
+            threshold_periods.add(period)
+
+    if threshold_sources == {"cache_observed_period"}:
+        period_label = "dMG simulation-period" if threshold_periods == {"dmg_simulation"} else "cached period"
+        return (
+            f"Thresholds and tail weights use basin-specific cached {period_label} QObs(mm/d) thresholds because "
+            "these external dMG-aligned caches do not include NeuralHydrology config paths. Raw CAMELS files and "
+            "synthetic data roots were not modified."
+        )
+    if threshold_sources and "cache_observed_period" in threshold_sources:
+        sources = ", ".join(sorted(threshold_sources))
+        return (
+            f"Thresholds and tail weights use mixed threshold sources ({sources}); cached-period thresholds were "
+            "used where NeuralHydrology config paths were unavailable. Raw CAMELS files and synthetic data roots "
+            "were not modified."
+        )
+    return (
+        "Thresholds and tail weights use basin-specific training-period QObs(mm/d) thresholds. Raw CAMELS files "
+        "and synthetic data roots were not modified."
+    )
+
+
 def _write_observation_summary(
     path: Path,
+    threshold_wording: str,
     metric_shift_summary: pd.DataFrame,
     event_shift_summary: pd.DataFrame,
     ranking_sensitivity: pd.DataFrame,
@@ -388,8 +427,7 @@ def _write_observation_summary(
     lines = [
         "# Observation Uncertainty Summary",
         "",
-        "Thresholds and tail weights use basin-specific training-period QObs(mm/d) thresholds. "
-        "Raw CAMELS files and synthetic data roots were not modified.",
+        threshold_wording,
         "",
         "## 1. Deterministic Metrics",
         f"- q50 NSE shifts: {_metric_delta(metric_shift_summary, 'q50_nse')}",
@@ -510,6 +548,7 @@ def main() -> None:
     )
     _write_observation_summary(
         results_dir / "observation_uncertainty_summary.md",
+        _threshold_wording(results_dir),
         metric_shift_summary,
         event_shift_summary,
         ranking_sensitivity,

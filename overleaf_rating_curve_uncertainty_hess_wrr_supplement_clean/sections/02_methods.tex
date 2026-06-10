@@ -1,0 +1,111 @@
+\section{Methods}
+
+\subsection{Evaluation-only design}
+
+\Cref{fig:workflow} summarizes the cached-evaluation design. Models are trained first and their predictions are exported to basin-date caches. During the target-sensitivity audit, the prediction arrays are held fixed. Only the observed discharge target is transformed under predefined high-flow scenarios, and metrics are recomputed against each perturbed target.
+
+Let $f_m(b,t)$ denote the fixed cached prediction from model $m$ for basin $b$ and time $t$, and let $y_{b,t}$ denote the original observed discharge target. For scenario $s$, the perturbed target is $\tilde{y}^{(s)}_{b,t}$. Metric sensitivity is
+\begin{equation}
+    \Delta M_{m,s} = M(f_m,\tilde{y}^{(s)}) - M(f_m,y).
+\end{equation}
+The prediction $f_m$ is unchanged across scenarios. All deltas therefore arise from the target used for scoring, not retraining, new inference, or changed model inputs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/workflow_schematic.pdf}
+\caption{Evaluation-only workflow. Models are trained once and predictions are cached. During the target-sensitivity audit, predictions remain fixed and only the observed high-flow target is perturbed before metrics are recomputed.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Experiment blocks}
+
+The analysis has two experiment blocks (\Cref{tab:experiment_blocks}). The NeuralHydrology block is the primary analysis. It uses CAMELS-US prediction caches for a deterministic CudaLSTM ensemble and a Quantile LSTM ensemble. This block supports aggregate point metrics, quantile loss, interval coverage, upper-tail reliability, event summaries, and regional summaries.
+
+The dMG-aligned block is a secondary same-target robustness check. It compares dMG LSTM and dHBV seed ensembles trained for 20 epochs on the same dMG-preprocessed CAMELS bundle. The dMG block is evaluated independently from the NeuralHydrology caches and is used only to assess whether the sensitivity pattern appears for both an LSTM and a process-structured model under a shared target representation. Cache fields, configuration provenance, and additional split diagnostics are provided in Supplement S1--S2.
+
+\begin{table}[t]
+\centering
+\caption{Experiment blocks and interpretation caveats.}
+\label{tab:experiment_blocks}
+\input{tables/experiment_blocks.tex}
+\end{table}
+
+\subsection{Threshold basis}
+
+High-flow perturbations require a basin-specific threshold. In the NeuralHydrology block, thresholds are computed from the training period identified in each model configuration. This preserves the intended train-evaluate separation in the main experiment: upper-tail thresholds are estimated from training observations and then applied to validation or test targets.
+
+The dMG-aligned caches do not include NeuralHydrology configuration paths. For that block, thresholds are computed from the cached dMG simulation-period observations for each basin. This makes the dMG analysis a useful same-target robustness check, but it is not identical to the NeuralHydrology threshold basis. The threshold-source distinction is explicit in \Cref{tab:threshold_basis} and in the cache metadata.
+
+\begin{table}[t]
+\centering
+\caption{Threshold bases used for high-flow target perturbations.}
+\label{tab:threshold_basis}
+\input{tables/threshold_basis.tex}
+\end{table}
+
+\subsection{Ensemble predictions}
+
+For deterministic predictions, the ensemble forecast is the arithmetic mean across seeds:
+\begin{equation}
+    \hat{y}^{\mathrm{ens}}_{b,t} = \frac{1}{S}\sum_{s=1}^{S}\hat{y}_{b,t,s}.
+\end{equation}
+For quantile predictions, the ensemble forecast is computed independently at each quantile level:
+\begin{equation}
+    \hat{q}^{\mathrm{ens}}_{\tau,b,t} =
+    \frac{1}{S}\sum_{s=1}^{S}\hat{q}_{\tau,b,t,s}.
+\end{equation}
+The CudaLSTM ensemble outputs one deterministic point prediction. The Quantile LSTM ensemble outputs $q_{0.05}$, $q_{0.10}$, $q_{0.50}$, $q_{0.90}$, and $q_{0.95}$. The $q_{0.50}$ output is the Quantile LSTM median forecast. The CudaLSTM prediction is a deterministic point forecast, not a median forecast.
+
+\subsection{High-flow target perturbation scenarios}
+
+For each basin, high-flow target perturbations use a smooth upper-tail activation weight. Let $Q_{0.80,b}$ and $Q_{0.99,b}$ denote the basin-specific activation and saturation thresholds from the relevant threshold basis. For sample $i=(b,t)$, the weight $w_i\in[0,1]$ is zero below $Q_{0.80,b}$, one at or above $Q_{0.99,b}$, and follows a smooth cubic transition between them. Deterministic scenarios use the implementation-consistent log-space transformation
+\begin{equation}
+    \tilde{y}_i = (y_i+\epsilon)\exp(\delta_s w_i)-\epsilon,
+\end{equation}
+with nonnegative clipping and preservation of exact zero flows. Here $\delta_s=\log(0.8)$, $\log(1.2)$, or $\log(1.5)$ for Flatten 20, Amplify 20, and Amplify 50, respectively.
+
+Event-coherent stochastic scenarios use the same weight but draw log-amplitude perturbations by basin and event:
+\begin{equation}
+    \tilde{y}_{i} = (y_i+\epsilon)\exp\{(\eta_b+\eta_{b,e})w_i\}-\epsilon,
+    \qquad i \in (b,e),
+\end{equation}
+where $\eta_b$ is a basin-level log-amplitude perturbation and $\eta_{b,e}$ is an event-level log-amplitude perturbation. High-flow events are identified using the basin-specific $Q_{0.95,b}$ threshold with contiguous exceedance days grouped into events. Moderate and strong stochastic scenarios differ in the variance of $\eta_b$ and $\eta_{b,e}$. Implementation parameters for the stochastic scenarios are listed in Table S4.
+
+\begin{table}[t]
+\centering
+\caption{High-flow target perturbation scenarios. These are sensitivity scenarios, not calibrated station-specific rating-curve uncertainty estimates.}
+\label{tab:scenarios}
+\input{tables/scenario_summary.tex}
+\end{table}
+
+\subsection{Probabilistic and event metrics}
+
+For a quantile forecast $\hat{q}_{\tau}$ and observed discharge $y$, pinball loss is
+\begin{equation}
+L_{\tau}(y,\hat{q}_{\tau}) =
+\begin{cases}
+\tau (y-\hat{q}_{\tau}), & y \ge \hat{q}_{\tau},\\
+(1-\tau)(\hat{q}_{\tau}-y), & y < \hat{q}_{\tau}.
+\end{cases}
+\end{equation}
+The loss is asymmetric. Underprediction is penalized more strongly for high quantiles such as $q_{0.95}$, while overprediction is penalized more strongly for low quantiles. Mean pinball loss averages $L_{\tau}$ over the evaluated quantile levels and samples. Unlike MAE, which scores a point prediction, pinball loss scores whether a predicted quantile is consistent with its nominal probability level.
+
+For an interval $[\hat{q}_{\alpha},\hat{q}_{1-\alpha}]$, empirical coverage is the fraction of observations satisfying
+\begin{equation}
+    \hat{q}_{\alpha,b,t} \le y_{b,t} \le \hat{q}_{1-\alpha,b,t}.
+\end{equation}
+We report coverage for the $q_{0.05}$--$q_{0.95}$ and $q_{0.10}$--$q_{0.90}$ intervals. The upper miss rate at quantile $\tau$ is
+\begin{equation}
+    \frac{1}{N}\sum_{b,t}\mathbf{1}\{y_{b,t} > \hat{q}_{\tau,b,t}\}.
+\end{equation}
+Larger upper miss rates mean observations exceed the predicted upper quantile more often. The reliability curve compares the nominal quantile level $\tau$ with the observed fraction of samples satisfying $y_{b,t} \le \hat{q}_{\tau,b,t}$. A calibrated quantile forecast lies near the 1:1 line.
+
+For each basin, high-flow event metrics are computed from samples exceeding the basin-specific 99th percentile of the relevant observed-target threshold basis. Contiguous exceedance days are grouped into events. For each event, peak $q_{0.50}$ absolute error is
+\begin{equation}
+    |y_{b,t^*}-\hat{q}_{0.50,b,t^*}|,
+\end{equation}
+where $t^*$ is the day of maximum perturbed observed discharge within the event. Event pinball loss averages $L_{\tau}$ over event samples, with $q_{0.95}$ used as the upper-tail event-loss summary.
+
+\subsection{Scope and interpretation}
+
+These perturbations are sensitivity scenarios, not rating-curve posterior samples. The deterministic cases bracket directional high-flow amplitude changes, while stochastic cases test event-coherent target variation. Their purpose is to evaluate conclusion stability, not to estimate true discharge uncertainty at any station. The scenarios do not account for station-specific controls, hysteresis, backwater, ice effects, channel change, direct measurement scarcity, floodplain activation, or formal rating-curve revisions.

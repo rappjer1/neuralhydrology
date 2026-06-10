@@ -23,6 +23,7 @@ docs/build/*
 
 # External geospatial downloads
 data/external/wbd_hu2/
+data/external/dmg_camels/
 data/external/**/*.gpkg
 data/external/**/*.zip
 
@@ -36,9 +37,20 @@ train_data/
 # Large experiment outputs / caches
 experiments/runs/
 experiments/results/rating_curve_uncertainty/prediction_cache/
+experiments/results/rating_curve_uncertainty/prediction_cache_dhbv_pretrained/
+experiments/results/rating_curve_uncertainty/prediction_cache_dhbv_overlap/
+experiments/results/rating_curve_uncertainty/prediction_cache_dhbv_on_nh_target/
+experiments/results/rating_curve_uncertainty/prediction_cache_dmg_aligned/
 experiments/results/rating_curve_uncertainty/full_eval_cached/
+experiments/results/rating_curve_uncertainty/full_eval_dhbv_overlap/
+experiments/results/rating_curve_uncertainty/full_eval_dhbv_on_nh_target/
+experiments/results/rating_curve_uncertainty/full_eval_dmg_aligned/
+experiments/results/rating_curve_uncertainty/full_eval_dmg_aligned_seed111/
 experiments/results/rating_curve_uncertainty/full_eval_ensemble/jobs/
 experiments/results/rating_curve_uncertainty/full_eval_ensemble/target_cache/
+experiments/figures/rating_curve_uncertainty/full_eval_dhbv_overlap/
+experiments/figures/rating_curve_uncertainty/full_eval_dmg_aligned/
+experiments/figures/rating_curve_uncertainty/full_eval_dmg_aligned_seed111/
 data/external/
 *.npz
 *.gpkg
@@ -76,3 +88,6 @@ experiments/results/rating_curve_uncertainty/full_eval_ensemble/per_basin_metric
 
 # Local smoke artifact
 quantum_smoke_test.py
+
+# External source checkouts
+external/generic_deltamodel/

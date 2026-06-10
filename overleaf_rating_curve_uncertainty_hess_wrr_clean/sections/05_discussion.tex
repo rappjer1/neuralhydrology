@@ -1,0 +1,23 @@
+\section{Discussion}
+
+\subsection{A target-sensitivity audit, not calibrated rating-curve uncertainty}
+
+The experiments show that high-flow observed-target changes can materially affect streamflow evaluation even when predictions are unchanged. This should be interpreted as a target-sensitivity audit. The perturbations are motivated by the fact that high-flow discharge is inferred through stage--discharge relations, but they are not station-specific rating-curve uncertainty estimates. A calibrated hydrometric analysis would require gauge-specific measurement histories, rating-curve extrapolation limits, hydraulic controls, and time-varying rating revisions.
+
+\subsection{Event metrics reveal sensitivity hidden by aggregates}
+
+Aggregate metrics shift in the expected direction under tail compression and amplification, but their changes are moderate. Event-level peak-error and upper-tail loss summaries move much more strongly because they focus directly on the perturbed high-flow samples. This distinction matters for flood-relevant model evaluation: a model comparison that reports only aggregate NSE or MAE can understate sensitivity in the part of the hydrograph that often motivates operational concern.
+
+\subsection{Robustness across model families}
+
+The dMG-aligned block supports the same qualitative conclusion under a separate workflow. Both the dMG LSTM and dHBV ensembles respond strongly in event peak-error summaries when high-flow targets are perturbed. This does not make the dMG block a tuned model-comparison study. It remains a 20-epoch same-target robustness check, uses cached simulation-period thresholds, and has deterministic outputs only. The seed-111 continuation to 50 epochs did not materially change baseline skill or the event-sensitivity pattern, which supports retaining the 20-epoch three-seed dMG block for this limited purpose.
+
+\subsection{Implications for benchmark reporting}
+
+High-flow target sensitivity should be reported alongside standard streamflow scores when the scientific question concerns extremes. A compact audit can include the perturbation basis, the threshold source, aggregate metric shifts, event-level metric shifts, and a clear statement that predictions were held fixed. This is especially important when comparing deterministic and probabilistic models, because interval and tail-loss diagnostics can reveal effects that are not visible in median-flow metrics alone.
+
+\subsection{Limitations}
+
+The perturbations are stylized and do not replace station-specific rating-curve uncertainty estimates. The analysis does not use site-specific hydraulic measurements, rating-curve breakpoints, discharge-measurement error models, or target uncertainty during training. It also does not evaluate how retraining with uncertain targets would affect model parameters.
+
+The NeuralHydrology and dMG blocks use different threshold bases. NeuralHydrology thresholds come from training-period observations identified by model configuration files. dMG thresholds come from cached simulation-period observations because the external dMG-aligned caches lack NeuralHydrology config paths. The dMG block remains a 20-epoch robustness check rather than a default-schedule dMG model study, although a seed-111 continuation to 50 epochs did not materially change baseline skill or the perturbation-sensitivity pattern. The deterministic dMG robustness check lacks probabilistic intervals, and the broad HUC2 regional grouping should be read as an exploratory spatial summary rather than basin-level attribution.

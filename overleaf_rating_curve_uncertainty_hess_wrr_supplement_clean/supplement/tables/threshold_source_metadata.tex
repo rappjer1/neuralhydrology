@@ -1,0 +1,9 @@
+\begin{tabularx}{\linewidth}{p{0.22\linewidth}p{0.26\linewidth}p{0.26\linewidth}X}
+\toprule
+Experiment block & Threshold source & Rationale & Interpretation consequence \\
+\midrule
+NeuralHydrology ensemble & Training-period observations from model configuration files & Preserves train-evaluate separation in the main workflow & Main threshold basis for target-sensitivity claims \\
+dMG-aligned robustness check & Cached dMG simulation-period observations & External dMG caches do not include NeuralHydrology config paths & Interpret within dMG block; do not pool numerically with NeuralHydrology thresholds \\
+Region holdout diagnostic & Held-out basin historical train-period observations & Held-out basins need thresholds without using held-out evaluation target values for model fitting & Supplementary spatial stress-test basis \\
+\bottomrule
+\end{tabularx}

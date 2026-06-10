@@ -1,0 +1,67 @@
+\section{Methods}
+
+\subsection{Evaluation-only design}
+
+\Cref{fig:workflow} summarizes the cached-evaluation design. Models are trained first and their predictions are exported to basin-date caches. During the sensitivity audit, the prediction arrays are held fixed. Only the observed discharge target is transformed under predefined high-flow scenarios, and metrics are recomputed against each perturbed target. The resulting metric deltas therefore isolate sensitivity to the evaluation target rather than variability from retraining, stochastic optimization, or changed model inputs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/workflow_schematic.pdf}
+\caption{Technical workflow for the target-sensitivity evaluation. The main NeuralHydrology block and the dMG-aligned robustness block are trained and cached separately. After prediction caching, model outputs are held fixed and only the observed discharge target is perturbed. Metrics are then recomputed against the perturbed targets. The NeuralHydrology block uses training-period thresholds from model configuration files, whereas the dMG-aligned block uses cached simulation-period thresholds because those external caches do not include NeuralHydrology configuration paths.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Experiment blocks}
+
+The analysis has two experiment blocks (\Cref{tab:experiment_blocks}). The NeuralHydrology block is the primary analysis. It uses CAMELS-US prediction caches for a deterministic CudaLSTM ensemble and a quantile LSTM ensemble. This block supports aggregate point metrics, quantile loss, interval coverage, upper-tail reliability, event summaries, and regional summaries.
+
+The dMG-aligned block is a secondary robustness check. It compares dMG LSTM and dHBV seed ensembles trained for 20 epochs on the same dMG-preprocessed CAMELS bundle. The dMG block is evaluated independently from the NeuralHydrology caches and is used only to assess whether the sensitivity pattern appears for both an LSTM and a process-structured model under a shared target representation.
+
+\begin{table}[t]
+\centering
+\caption{Experiment blocks and interpretation caveats.}
+\label{tab:experiment_blocks}
+\input{tables/experiment_blocks.tex}
+\end{table}
+
+\subsection{Threshold basis}
+
+High-flow perturbations require a basin-specific threshold. In the NeuralHydrology block, thresholds are computed from the training period identified in each model configuration. This preserves the intended train-evaluate separation in the main experiment: upper-tail thresholds are estimated from training observations and then applied to validation or test targets.
+
+The dMG-aligned caches do not include NeuralHydrology configuration paths. For that block, thresholds are computed from the cached dMG simulation-period observations for each basin. This makes the dMG analysis a useful same-target robustness check, but it is not identical to the NeuralHydrology threshold basis. The threshold-source distinction is explicit in \Cref{tab:threshold_basis} and in the cache metadata.
+
+\begin{table}[t]
+\centering
+\caption{Threshold bases used for high-flow target perturbations.}
+\label{tab:threshold_basis}
+\input{tables/threshold_basis.tex}
+\end{table}
+
+\subsection{Ensemble predictions}
+
+For deterministic predictions, the ensemble forecast is the arithmetic mean across seeds. For quantile predictions, the ensemble forecast is computed independently at each quantile level:
+\begin{equation}
+    \hat{q}_{\tau,b,t}^{ens} = \frac{1}{S}\sum_{s=1}^{S}\hat{q}_{\tau,b,t,s},
+\end{equation}
+where $\hat{q}_{\tau,b,t,s}$ is the predicted discharge quantile for quantile level $\tau$, basin $b$, time $t$, and seed $s$. The deterministic ensembles are scored with point metrics, while the quantile ensemble is also scored with pinball loss \citep{koenker1978regression}, interval coverage, upper-tail miss rate, and event pinball loss.
+
+\subsection{High-flow target perturbation scenarios}
+
+For each basin, high-flow event membership is defined from upper-tail observed-flow thresholds. Non-event target values remain unchanged. Deterministic scenarios compress or amplify only the high-flow tail, representing structured sensitivity to lower or higher inferred event discharge. Event-coherent stochastic scenarios apply a shared perturbation factor within high-flow events so that hydrograph timing is preserved while event magnitude varies.
+
+\begin{table}[t]
+\centering
+\caption{High-flow target perturbation scenarios. These are sensitivity scenarios, not calibrated station-specific rating-curve uncertainty estimates.}
+\label{tab:scenarios}
+\input{tables/scenario_summary.tex}
+\end{table}
+
+\subsection{Metrics}
+
+The NeuralHydrology block reports aggregate and event-level shifts relative to the original target. Aggregate summaries include median-basin $q_{50}$ NSE, $q_{50}$ MAE, mean pinball loss, and $q_{95}$ upper miss rate. Event summaries are computed on basin $p_{99}$ high-flow events and include absolute $q_{50}$ error at event peak and $q_{95}$ event pinball loss. Regional summaries group basins into broad HUC2-derived regions and report median event shifts.
+
+The dMG-aligned block is deterministic. It reports qsim NSE, KGE, MAE, RMSE, bias, median per-basin NSE, median per-basin KGE, and event peak-error shifts. dMG metrics are not pooled with NeuralHydrology metrics because the prediction workflow and threshold basis differ.
+
+\subsection{Scope and interpretation}
+
+The perturbations should be read as a diagnostic stress test. They are rating-curve motivated because they act on the high-flow target tail, but they are not calibrated uncertainty intervals for individual gauges. The analysis does not use station-specific hydraulic information, direct discharge-measurement errors, or rating-curve revision histories. Its purpose is to identify which evaluation conclusions are stable to high-flow target changes and which are sensitive enough to warrant explicit hydrometric uncertainty analysis.
