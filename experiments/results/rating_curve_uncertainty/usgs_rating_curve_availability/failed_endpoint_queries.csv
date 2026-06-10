@@ -1,0 +1,9 @@
+site_id,endpoint_type,status,error_message,retry_count
+04127918,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+04233000,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+03238500,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+06278300,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+06280300,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+06311000,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+11230500,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0
+11237500,timeseries_metadata,PARTIAL_query_failed,HTTP 404: ,0

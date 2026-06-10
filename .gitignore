@@ -78,6 +78,9 @@ model_epoch*.pt
 train_data/
 
 # Large rating-curve generated outputs
+data/external/usgs_rating_curve_availability/
+experiments/results/rating_curve_uncertainty/usgs_rating_curve_availability/raw_api_cache/
+experiments/results/rating_curve_uncertainty/usgs_rating_curve_availability/downloaded_rating_files/
 experiments/results/rating_curve_uncertainty/prediction_cache/
 experiments/results/rating_curve_uncertainty/full_eval/
 experiments/results/rating_curve_uncertainty/full_eval_cached/

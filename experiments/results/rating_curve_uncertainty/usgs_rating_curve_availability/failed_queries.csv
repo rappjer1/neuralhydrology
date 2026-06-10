@@ -1,0 +1,9 @@
+basin_id,usgs_site_id,query_type,url,status_code,error_message,retry_count
+04127918,04127918,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=04127918&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+04233000,04233000,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=04233000&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+03238500,03238500,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=03238500&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+06278300,06278300,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=06278300&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+06280300,06280300,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=06280300&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+06311000,06311000,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=06311000&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+11230500,11230500,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=11230500&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0
+11237500,11237500,stage_metadata,https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=11237500&siteStatus=all&seriesCatalogOutput=true&parameterCd=00065,404,HTTP 404: ,0

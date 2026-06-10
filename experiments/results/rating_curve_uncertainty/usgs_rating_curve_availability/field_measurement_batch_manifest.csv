@@ -1,0 +1,6 @@
+batch_id,n_sites,endpoint_url_or_query_summary,status,n_features,timestamp_utc,error_message
+0001,10,"field-measurements OGC parameter_codes=00060,00065; n_sites=10; first_site=01583500; last_site=01634500; properties=field_visit_id,parameter_code,monitoring_location_id,value,time; skipGeometry=true",OK,11764,2026-06-10T23:50:43.599366+00:00,
+0002,10,"field-measurements OGC parameter_codes=00060,00065; n_sites=10; first_site=01638480; last_site=02013000; properties=field_visit_id,parameter_code,monitoring_location_id,value,time; skipGeometry=true",OK,12843,2026-06-10T23:50:57.660211+00:00,
+0003,10,"field-measurements OGC parameter_codes=00060,00065; n_sites=10; first_site=02014000; last_site=02046000; properties=field_visit_id,parameter_code,monitoring_location_id,value,time; skipGeometry=true",OK,9535,2026-06-10T23:51:10.879258+00:00,
+0004,10,"field-measurements OGC parameter_codes=00060,00065; n_sites=10; first_site=02051500; last_site=02070000; properties=field_visit_id,parameter_code,monitoring_location_id,value,time; skipGeometry=true",OK,11193,2026-06-10T23:51:24.536763+00:00,
+0005,10,"field-measurements OGC parameter_codes=00060,00065; n_sites=10; first_site=02074500; last_site=02111500; properties=field_visit_id,parameter_code,monitoring_location_id,value,time; skipGeometry=true",OK,8364,2026-06-10T23:51:38.106995+00:00,
