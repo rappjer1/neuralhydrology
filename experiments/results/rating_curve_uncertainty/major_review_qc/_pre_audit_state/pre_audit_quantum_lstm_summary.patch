@@ -1,0 +1,191 @@
+diff --git a/experiments/results/quantum_lstm_experiment_summary.md b/experiments/results/quantum_lstm_experiment_summary.md
+index a24fd63..4b114ca 100644
+--- a/experiments/results/quantum_lstm_experiment_summary.md
++++ b/experiments/results/quantum_lstm_experiment_summary.md
+@@ -13,6 +13,10 @@ This branch added and tested a minimal quantum uncertainty head inside NeuralHyd
+ - Quantile-aware evaluator: experimental validation script that preserves quantile columns and evaluates both normalized and inverse-transformed physical-space metrics.
+ - Frozen quantum ablation: optional `freeze_quantum_layer: true`, freezing only quantum circuit parameters while leaving projection, LSTM, and output head trainable.
+ - Quantum feature diagnostics: experimental script collecting `quantum_features`, feature statistics, correlations with errors/interval width/flow percentile, high-flow splits, and per-basin q50 MAE.
++- `RandomFeatureLSTM` and `RandomPairFeatureLSTM`: fixed random nonlinear feature controls used to test whether frozen quantum behavior is distinct from generic random feature maps.
++- Regime-stratified evaluator: experimental physical-space diagnostics by empirical flow bins, basin regimes, and CAMELS attributes where available.
++- Extreme-tail audits: basin-p99 and event-level diagnostics that preserve quantile outputs and avoid `RegressionTester`.
++- Split upper-tail heads: experimental heads that keep q05/q10/q50 in a classical branch and reserve q90/q95 for classical, frozen quantum, or random-pair feature branches.
+
+ ## What Was Verified
+
+@@ -60,7 +64,7 @@ Full-CAMELS bounded setup:
+
+ - Available basins: `674`
+ - Seeds: `111`, `222`, `333`
+-- Models: `classicallstm`, `quantumlstm`, `quantumlstm_frozen`
++- Models: `classicallstm`, `quantumlstm`, `quantumlstm_frozen`, `randomfeaturelstm`, `randompairfeaturelstm`
+ - Hidden size: `64`
+ - Epochs: `20`
+ - Batch size: `2`
+@@ -79,6 +83,8 @@ Parameter counts:
+ | `classicallstm` | `17,769` | `17,769` | `0` |
+ | `quantumlstm` | `17,769` | `17,769` | `0` |
+ | `quantumlstm_frozen` | `17,769` | `17,757` | `12` |
++| `randomfeaturelstm` | `17,769` | `17,757` | `12` |
++| `randompairfeaturelstm` | `17,769` | `17,757` | `12` |
+
+ Training runtimes:
+
+@@ -87,6 +93,8 @@ Training runtimes:
+ | `classicallstm` | `62.96 s` | `52.95 s` | `52.32 s` |
+ | `quantumlstm` | `82.00 s` | `82.15 s` | `83.34 s` |
+ | `quantumlstm_frozen` | `74.07 s` | `75.91 s` | `75.25 s` |
++| `randomfeaturelstm` | `50.41 s` | `53.05 s` | `52.10 s` |
++| `randompairfeaturelstm` | `54.90 s` | `54.04 s` | `56.37 s` |
+
+ Physical-space validation summary across three seeds:
+
+@@ -95,22 +103,138 @@ Physical-space validation summary across three seeds:
+ | `classicallstm` | `0.219666 +/- 0.018052` | `0.778993 +/- 0.058268` | `0.964242 +/- 0.002532` | `0.852580 +/- 0.009086` | `3.392250 +/- 0.265974` | `2.077310 +/- 0.085505` | `0.765073 +/- 0.054942` | `4.658539 +/- 0.407550` | `1.336292 +/- 0.139821` |
+ | `quantumlstm` | `0.227430 +/- 0.003921` | `0.843366 +/- 0.016729` | `0.940635 +/- 0.024607` | `0.819400 +/- 0.059367` | `3.340485 +/- 0.343375` | `2.094545 +/- 0.167348` | `0.724537 +/- 0.124650` | `4.867959 +/- 0.705676` | `1.361490 +/- 0.195791` |
+ | `quantumlstm_frozen` | `0.225940 +/- 0.006686` | `0.833069 +/- 0.041858` | `0.953318 +/- 0.025713` | `0.853759 +/- 0.050872` | `3.518013 +/- 0.287287` | `2.197852 +/- 0.206402` | `0.764804 +/- 0.103946` | `4.885040 +/- 0.754201` | `1.345443 +/- 0.191503` |
++| `randomfeaturelstm` | `0.217515 +/- 0.008692` | `0.759956 +/- 0.041816` | `0.945087 +/- 0.007923` | `0.792186 +/- 0.088288` | `2.793684 +/- 0.054254` | `1.751766 +/- 0.070151` | `0.623654 +/- 0.049650` | `4.614809 +/- 0.284106` | `1.410442 +/- 0.084517` |
++| `randompairfeaturelstm` | `0.215225 +/- 0.001918` | `0.762207 +/- 0.014734` | `0.937453 +/- 0.017420` | `0.656728 +/- 0.169152` | `2.768403 +/- 0.137338` | `1.754995 +/- 0.088184` | `0.632806 +/- 0.045690` | `4.588566 +/- 0.180309` | `1.380147 +/- 0.055296` |
+
+ Full-CAMELS observed patterns:
+
+-- The full-CAMELS bounded experiment confirms the 50-basin pattern.
+-- `classicallstm` remains best overall on mean pinball and q50 MAE.
+-- `quantumlstm_frozen` beats trainable `quantumlstm` overall.
++- Within the original three-model set, the full-CAMELS bounded experiment confirms the 50-basin pattern: `classicallstm` remains best overall, and `quantumlstm_frozen` beats trainable `quantumlstm`.
+ - The trainable quantum high-flow signal seen in seed `111` does not persist across seeds.
+ - On aggregate, `classicallstm` has the best high-flow mean pinball, and high-flow q05-q95 coverage is effectively tied between `classicallstm` and `quantumlstm_frozen`.
++- After adding random feature controls, `randompairfeaturelstm` is best on aggregate full-CAMELS mean pinball, and `randomfeaturelstm` is best on aggregate q50 MAE.
++- The random feature controls weaken any broad claim that frozen quantum behavior is distinct from generic fixed nonlinear random feature maps.
++
++### RandomFeatureLSTM and RandomPairFeatureLSTM Controls
++
++The random feature controls use the same full-CAMELS bounded setup, seeds, quantiles, monotonic transform, and physical-space evaluator. Their fixed feature layers have `12` frozen parameters, matching the frozen quantum parameter split.
++
++Key aggregate result:
++
++- `randompairfeaturelstm` has the best full-CAMELS aggregate mean pinball: `0.215225 +/- 0.001918`.
++- `randomfeaturelstm` has the best full-CAMELS aggregate q50 MAE: `0.759956 +/- 0.041816`.
++- Both random feature controls are worse than `classicallstm` and `quantumlstm_frozen` on high-flow mean pinball.
++- Both random feature controls have lower high-flow q05-q95 coverage than `classicallstm` and `quantumlstm_frozen`.
++
++This suggests the fixed random feature maps improve common-flow aggregate calibration/sharpness while underrepresenting tail uncertainty.
++
++### Regime-Stratified Evaluation
++
++The regime-stratified evaluator preserved quantile outputs and evaluated physical `QObs(mm/d)` by empirical validation regimes and CAMELS attributes where available.
++
++Flow-percentile winners by mean pinball:
++
++| flow bin | best model | mean pinball |
++| --- | --- | ---: |
++| `0-50%` | `quantumlstm_frozen` | `0.070619` |
++| `50-80%` | `randompairfeaturelstm` | `0.073651` |
++| `80-90%` | `randompairfeaturelstm` | `0.165623` |
++| `90-95%` | `classicallstm` | `0.442944` |
++| `95-99%` | `classicallstm` | `1.041381` |
++| `>99%` | `quantumlstm` | `5.831328` |
++
++Interpretation:
++
++- `randompairfeaturelstm` gains mostly in lower/common-flow regimes, especially `50-90%`.
++- The random feature controls lose ground in upper-tail regimes and have weaker high-flow coverage.
++- Quantum variants win some narrow empirical regimes, but the wins are not broad enough to support a general quantum advantage claim.
++- Attribute-stratified results did not produce a consistent hydrologic regime where a quantum model clearly dominates across the model set.
++
++### Extreme-Tail Basin-P99 Audit
++
++The basin-tail audit used observed physical validation discharge to define tail bins. In basin-specific p99-p100 samples:
++
++| model | basin p99-p100 mean pinball | basin p99-p100 q50 MAE |
++| --- | ---: | ---: |
++| `classicallstm` | `2.547592` | `6.979697` |
++| `quantumlstm` | `2.490832` | `6.849776` |
++| `quantumlstm_frozen` | `2.464145` | `6.833588` |
++| `randomfeaturelstm` | `2.755766` | `7.140908` |
++
++This saved basin-tail table predates the later `randompairfeaturelstm` event-quantile audit; the random-pair control is included in the event quantile decomposition below.
++
++The full-head `quantumlstm_frozen` retains a narrow basin-p99 signal in this audit. This signal is tail-specific and does not overturn the aggregate full-CAMELS result, where random-pair and random-feature controls perform better overall.
++
++### Event-Level Extreme-Tail Audit
++
++The event-level audit grouped consecutive basin-p99 exceedances into events. It evaluated physical-space peak and event metrics without using `RegressionTester`.
++
++For basin-p99 events:
++
++| model | event mean pinball | peak q50 absolute error |
++| --- | ---: | ---: |
++| `classicallstm` | `2.383120` | `6.533357` |
++| `quantumlstm` | `2.331130` | `6.413866` |
++| `quantumlstm_frozen` | `2.306163` | `6.397822` |
++| `randomfeaturelstm` | `2.577796` | `6.685339` |
++
++The event audit supports the same narrow full-head tail signal: frozen quantum is better than the classical baseline on basin-p99 event mean pinball and peak q50 error, but this is a specialized tail result rather than an aggregate advantage.
++
++### Event Quantile Decomposition
++
++The basin-p99 event quantile decomposition included `classicallstm`, `quantumlstm`, `quantumlstm_frozen`, `randomfeaturelstm`, and `randompairfeaturelstm`.
++
++Event pinball by quantile:
++
++| model | q0.05 | q0.10 | q0.50 | q0.90 | q0.95 |
++| --- | ---: | ---: | ---: | ---: | ---: |
++| `classicallstm` | `0.433146` | `0.802991` | `3.265246` | `4.066379` | `3.347838` |
++| `quantumlstm` | `0.431120` | `0.799464` | `3.205960` | `3.930175` | `3.288929` |
++| `quantumlstm_frozen` | `0.430993` | `0.792248` | `3.197962` | `3.901120` | `3.208489` |
++| `randomfeaturelstm` | `0.426683` | `0.792892` | `3.341648` | `4.465638` | `3.862118` |
++| `randompairfeaturelstm` | `0.428348` | `0.799152` | `3.311684` | `4.340549` | `3.760866` |
++
++Selected paired differences for `quantumlstm_frozen - randompairfeaturelstm`:
++
++| metric | difference | 95% bootstrap CI |
++| --- | ---: | ---: |
++| q50 event pinball | `-0.113722` | `[-0.141228, -0.085813]` |
++| q90 event pinball | `-0.439429` | `[-0.514995, -0.366556]` |
++| q95 event pinball | `-0.552377` | `[-0.642436, -0.463450]` |
++| peak q50 absolute error | `-0.227342` | `[-0.286373, -0.171967]` |
++| q95 upper miss rate | `-0.058471` | `[-0.069982, -0.048343]` |
++| q05-q95 width at peak | `+1.649673` | `[1.538825, 1.756574]` |
++
++This decomposition shows the frozen quantum event signal is strongest at q90/q95 versus random-pair controls. It is accompanied by wider q05-q95 peak intervals, so it should be framed as a tail-calibration diagnostic, not evidence of quantum advantage.
++
++### Split Upper-Tail Head Experiment
++
++The split upper-tail experiment tested whether reserving q90/q95 for a frozen quantum upper branch would isolate the tail signal. It used 50 basins, seeds `111`, `222`, `333`, the same quantiles, `PinballLoss`, and monotonic outputs.
++
++Aggregate physical validation metrics:
++
++| model | mean pinball | q50 MAE | high-flow mean pinball |
++| --- | ---: | ---: | ---: |
++| `splitupperclassicallstm` | `0.205362 +/- 0.001813` | `0.714059 +/- 0.016474` | `1.014873 +/- 0.127409` |
++| `splitupperquantumfrozenlstm` | `0.205780 +/- 0.001755` | `0.712918 +/- 0.009809` | `1.033322 +/- 0.025861` |
++| `splitupperrandompairfeaturelstm` | `0.219672 +/- 0.015954` | `0.778849 +/- 0.084266` | `1.095877 +/- 0.197005` |
++
++Basin-p99 event metrics:
++
++| model | event mean pinball | peak q50 absolute error |
++| --- | ---: | ---: |
++| `splitupperclassicallstm` | `2.546455` | `6.123931` |
++| `splitupperquantumfrozenlstm` | `2.583585` | `6.232139` |
++| `splitupperrandompairfeaturelstm` | `2.616545` | `6.355170` |
++
++The split architecture failed the diagnostic test: `splitupperclassicallstm` beat `splitupperquantumfrozenlstm` on aggregate mean pinball and basin-p99 event metrics, and it also beat it at every basin-p99 event quantile. No full-CAMELS split-head run is justified.
+
+ ## Interpretation
+
+ The implementation is viable: the model trains on CUDA, preserves quantile outputs, supports strict configs, and evaluates correctly in physical units.
+
+-The current quantum circuit formulation is not useful as trained in these controlled setups. There is no evidence of quantum advantage. The frozen quantum result suggests that training the current circuit parameters does not add value over a fixed random nonlinear quantum feature transform.
++The current trainable VQC remains unsupported in these controlled setups. There is no evidence of quantum advantage. The frozen quantum full-head result has a narrow extreme-tail diagnostic signal, but random feature controls weaken any broad frozen-quantum distinctiveness claim, and the split upper-tail architecture did not preserve the signal.
+
+-Further work should focus on diagnostics and alternative formulations rather than scaling this exact model further.
++The best current framing is a negative/diagnostic methods result: the implementation is viable, the evaluator preserves probabilistic outputs correctly, and the current quantum formulations expose useful diagnostic questions, but they do not justify claims of superiority.
+
+ ## Next Possible Experiments
+
+@@ -120,3 +244,4 @@ Further work should focus on diagnostics and alternative formulations rather tha
+ - Alternate circuit initialization.
+ - Train only output layer vs train projection plus output layer.
+ - Compare against NeuralHydrology built-in probabilistic heads.
++- Tail-specific calibration losses or post-hoc calibration diagnostics, evaluated against random-feature and classical controls.
