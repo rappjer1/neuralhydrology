@@ -1,0 +1,11 @@
+model,metric,scenario,estimate,ci_lower,ci_upper,n_basins,bootstrap_replicates,bootstrap_seed,aggregation
+classicallstm_ensemble,spearman_absolute_shift_with_q99,tail_amplify_50,0.9029909279113999,0.8793439883918327,0.9224015890431865,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+classicallstm_ensemble,spearman_shift_div_baseline_peak_error_with_q99,tail_amplify_50,0.41288326348330046,0.33529433457828817,0.4874257602090996,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+classicallstm_ensemble,spearman_shift_div_median_event_peak_with_q99,tail_amplify_50,-0.10185793873875605,-0.19033128028170704,-0.011004176181707133,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+classicallstm_ensemble,spearman_shift_div_q99_minus_q95_with_q99,tail_amplify_50,-0.30623536776062316,-0.39190801762113503,-0.21719440207833784,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+classicallstm_ensemble,spearman_shift_div_q99_with_q99,tail_amplify_50,-0.2094790862669946,-0.30282501302877984,-0.11599714624323149,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+standard_cudalstm_ensemble,spearman_absolute_shift_with_q99,tail_amplify_50,0.892824802652618,0.8641753698421135,0.9148042938532823,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+standard_cudalstm_ensemble,spearman_shift_div_baseline_peak_error_with_q99,tail_amplify_50,0.3553843034192452,0.27465104108329536,0.4334175520095308,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+standard_cudalstm_ensemble,spearman_shift_div_median_event_peak_with_q99,tail_amplify_50,-0.005556423838617971,-0.09609168152290054,0.0823975385701222,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+standard_cudalstm_ensemble,spearman_shift_div_q99_minus_q95_with_q99,tail_amplify_50,-0.24779970392883388,-0.33746070469670547,-0.15984538090317638,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99
+standard_cudalstm_ensemble,spearman_shift_div_q99_with_q99,tail_amplify_50,-0.16149415752364601,-0.2490756530824235,-0.06925832852626816,531,2000,20260622,basin-cluster bootstrap Spearman correlation with observed Q0.99

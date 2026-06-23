@@ -1,0 +1,11 @@
+model,model_label,normalization,region7_rank_descending_sensitivity,region_count,region7_median,excluded_basins,spearman_with_q99
+classicallstm_ensemble,Quantile LSTM,absolute_shift,1,7,21.456625030491075,0,0.9029909279113999
+classicallstm_ensemble,Quantile LSTM,shift_div_baseline_peak_error,1,7,1.5258594500332876,0,0.41288326348330046
+classicallstm_ensemble,Quantile LSTM,shift_div_median_event_peak,7,7,0.5367203976757631,0,-0.10185793873875605
+classicallstm_ensemble,Quantile LSTM,shift_div_q99,7,7,0.6974383459079261,0,-0.2094790862669946
+classicallstm_ensemble,Quantile LSTM,shift_div_q99_minus_q95,5,7,1.43441220903473,0,-0.30623536776062316
+standard_cudalstm_ensemble,Deterministic LSTM,absolute_shift,1,7,20.92664865843977,0,0.892824802652618
+standard_cudalstm_ensemble,Deterministic LSTM,shift_div_baseline_peak_error,1,7,1.4837158892483688,0,0.3553843034192452
+standard_cudalstm_ensemble,Deterministic LSTM,shift_div_median_event_peak,6,7,0.5375309796530405,0,-0.005556423838617971
+standard_cudalstm_ensemble,Deterministic LSTM,shift_div_q99,7,7,0.7056840528939297,0,-0.16149415752364601
+standard_cudalstm_ensemble,Deterministic LSTM,shift_div_q99_minus_q95,4,7,1.437538391101048,0,-0.24779970392883388

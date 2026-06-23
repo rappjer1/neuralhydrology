@@ -1,0 +1,17 @@
+scenario,model,model_label,prediction_label,metric,metric_label,realization_count,minimum,maximum,median,iqr,unit
+tail_stochastic_moderate,classicallstm_ensemble,Quantile LSTM,q0.50,event_pinball_q095,q0.95 event pinball shift,5,0.08617596564763896,0.14224217086463356,0.10841211108044316,0.0316159624039445,mm d^-1
+tail_stochastic_strong,classicallstm_ensemble,Quantile LSTM,q0.50,event_pinball_q095,q0.95 event pinball shift,5,0.47776082033785794,0.5873481201421518,0.5295382734508599,0.06857462390298907,mm d^-1
+tail_stochastic_moderate,classicallstm_ensemble,Quantile LSTM,q0.50,mean_pinball,Mean pinball shift,5,0.0015776781019299,0.00208639315904,0.0020507728931112,0.00022589551334670026,mm d^-1
+tail_stochastic_strong,classicallstm_ensemble,Quantile LSTM,q0.50,mean_pinball,Mean pinball shift,5,0.0068815539997464,0.0090092939155734,0.0078648530807344,0.001019710022750201,mm d^-1
+tail_stochastic_moderate,classicallstm_ensemble,Quantile LSTM,q0.50,peak_q50_error,Peak error shift,5,0.16335191723763734,0.4099967130110665,0.2732159504200044,0.033579951467436475,mm d^-1
+tail_stochastic_strong,classicallstm_ensemble,Quantile LSTM,q0.50,peak_q50_error,Peak error shift,5,0.9233820279778994,1.3331021257167055,0.9673997697291172,0.23588771641937334,mm d^-1
+tail_stochastic_moderate,standard_cudalstm_ensemble,Deterministic LSTM,point prediction,peak_q50_error,Peak error shift,5,0.21004508631795335,0.4390420476568002,0.2909390952557816,0.05709033879434244,mm d^-1
+tail_stochastic_strong,standard_cudalstm_ensemble,Deterministic LSTM,point prediction,peak_q50_error,Peak error shift,5,1.054874201351647,1.3276639244733948,1.1758608736311034,0.12445298712308195,mm d^-1
+tail_stochastic_moderate,classicallstm_ensemble,Quantile LSTM,q0.50,q50_mae,MAE shift,5,0.0048890850022304,0.0068518886083357,0.0061352729577148,0.0012088017633593998,mm d^-1
+tail_stochastic_strong,classicallstm_ensemble,Quantile LSTM,q0.50,q50_mae,MAE shift,5,0.0198055994382541,0.0282880815325294,0.0242572688757644,0.004826948873114099,mm d^-1
+tail_stochastic_moderate,standard_cudalstm_ensemble,Deterministic LSTM,point prediction,q50_mae,MAE shift,5,0.0047625009250797,0.0079022057361594,0.0059802638624022,0.0021488848658701995,mm d^-1
+tail_stochastic_strong,standard_cudalstm_ensemble,Deterministic LSTM,point prediction,q50_mae,MAE shift,5,0.020784937917586,0.0293860953392537,0.0256204688739986,0.003678806395225699,mm d^-1
+tail_stochastic_moderate,classicallstm_ensemble,Quantile LSTM,q0.50,q50_nse,NSE shift,5,-0.0191538662655929,-0.0129352022108326,-0.0152766443666571,0.0006279570722723012,
+tail_stochastic_strong,classicallstm_ensemble,Quantile LSTM,q0.50,q50_nse,NSE shift,5,-0.06216207586624,-0.0548394457362321,-0.0595237024312824,0.004236448193777102,
+tail_stochastic_moderate,standard_cudalstm_ensemble,Deterministic LSTM,point prediction,q50_nse,NSE shift,5,-0.0187134794888405,-0.0146938270473253,-0.0150323092407645,0.0011924190423600982,
+tail_stochastic_strong,standard_cudalstm_ensemble,Deterministic LSTM,point prediction,q50_nse,NSE shift,5,-0.0656873213838546,-0.055377538718743,-0.058885191071898,0.0025484230499926014,

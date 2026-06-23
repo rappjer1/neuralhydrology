@@ -1,0 +1,9 @@
+period,model,seed,level,cache_file,sample_count,finite_sample_count,crossing_basin_days,crossing_frequency,affected_basins,quantile_order
+test,classicallstm_ensemble,ensemble,ensemble,experiments/results/rating_curve_uncertainty/prediction_cache/test__classicallstm_ensemble__seedensemble.npz,1939212,1939212,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+test,classicallstm,111,seed,experiments/results/rating_curve_uncertainty/prediction_cache/test__classicallstm__seed111.npz,1939212,1939212,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+test,classicallstm,222,seed,experiments/results/rating_curve_uncertainty/prediction_cache/test__classicallstm__seed222.npz,1939212,1939212,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+test,classicallstm,333,seed,experiments/results/rating_curve_uncertainty/prediction_cache/test__classicallstm__seed333.npz,1939212,1939212,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+validation,classicallstm_ensemble,ensemble,ensemble,experiments/results/rating_curve_uncertainty/prediction_cache/validation__classicallstm_ensemble__seedensemble.npz,1745397,1697607,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+validation,classicallstm,111,seed,experiments/results/rating_curve_uncertainty/prediction_cache/validation__classicallstm__seed111.npz,1745397,1697607,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+validation,classicallstm,222,seed,experiments/results/rating_curve_uncertainty/prediction_cache/validation__classicallstm__seed222.npz,1745397,1697607,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
+validation,classicallstm,333,seed,experiments/results/rating_curve_uncertainty/prediction_cache/validation__classicallstm__seed333.npz,1745397,1697607,0,0.0,0,q05 <= q10 <= q50 <= q90 <= q95
